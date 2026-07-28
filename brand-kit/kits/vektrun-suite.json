@@ -6,9 +6,17 @@
     "slug": "vektrun-suite",
     "version": "1.0.0",
     "owner": "MSN",
-    "derived_from": "cortex-books/web/src/app.css (2026-07-28)",
+    "derived_from": "cortex-books/web/src/app.css (2026-07-28), con 3 correcciones de contraste",
     "notes": [
       "Extraído del sistema real más maduro de la suite, no diseñado de cero.",
+      "TRES valores DIVERGEN a propósito de app.css, por fallar WCAG AA (check_contrast.py):",
+      "  · semantic.light.success #1e7d45 → #1d7a43   (4.49 → 4.67 sobre su propio bg)",
+      "  · semantic.light.warning #b26a00 → #9c5d00   (3.75 → 4.67)",
+      "  · color.dark.secondary   #4a6fa5 → #7793bb   (3.31 → 5.38 sobre surface)",
+      "El caso de `secondary` es el más grave y el más silencioso: app.css no lo declara",
+      "en oscuro, así que heredaba el valor claro por accidente — y ese valor heredado",
+      "es ilegible sobre fondo oscuro. Nadie lo eligió; simplemente cayó ahí.",
+      "cortex-books seguirá con los valores antiguos hasta que regenere su app.css.",
       "cortex-bridge y cortex-projects usan HOY otra paleta (cortex.* dark-only,",
       "bg #0b0f14 / accent #38bdf8). Adoptar este kit en esos módulos CAMBIA su",
       "aspecto: pasan de consola oscura cian a claro/oscuro azul marino.",
@@ -62,7 +70,7 @@
     "dark": {
       "primary": "#6e9bd1",
       "primary-hover": "#8bb0dc",
-      "secondary": "#4a6fa5",
+      "secondary": "#7793bb",
       "accent": "#3fa9a6",
       "bg": "#0e1319",
       "surface": "#171d26",
@@ -75,8 +83,8 @@
 
   "semantic": {
     "light": {
-      "success": { "fg": "#1e7d45", "bg": "#e4f3ea" },
-      "warning": { "fg": "#b26a00", "bg": "#fbf0dc" },
+      "success": { "fg": "#1d7a43", "bg": "#e4f3ea" },
+      "warning": { "fg": "#9c5d00", "bg": "#fbf0dc" },
       "error":   { "fg": "#c02434", "bg": "#fbe6e8" },
       "info":    { "fg": "#2b6cb0", "bg": "#e5eef7" },
       "neutral": { "fg": "#5b6472", "bg": "#ecedf1" }
@@ -90,11 +98,40 @@
     }
   },
 
+  "chart": {
+    "light": {
+      "categorical": ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#4a3aa7"],
+      "sequential": ["#86b6ef", "#5598e7", "#256abf", "#104281"],
+      "grid": "#d5dae1",
+      "axis": "#5b6472"
+    },
+    "dark": {
+      "categorical": ["#3987e5", "#d95926", "#199e70", "#c98500", "#d55181", "#9085e9"],
+      "sequential": ["#356ba6", "#4d8bcc", "#6ba9e6", "#a3caf4"],
+      "grid": "#2c3541",
+      "axis": "#9aa4b2"
+    }
+  },
+
   "rules": {
     "notes": [
       "Verde / ámbar / rojo están RESERVADOS a semántica de estado contable.",
-      "Nunca decorativos: si algo es verde, es que está conciliado."
+      "Nunca decorativos: si algo es verde, es que está conciliado.",
+      "--chart-* solo dentro de un gráfico. Nunca en cromo de UI."
     ],
-    "semantic_reserved": true
+    "semantic_reserved": true,
+    "chart_notes": [
+      "Paleta categórica derivada de la instancia de referencia de la skill dataviz,",
+      "revalidada contra ESTAS superficies (#ffffff claro, #171d26 oscuro) con",
+      "scripts/validate_palette.js. Se omiten a propósito el verde y el rojo de la",
+      "referencia: chocarían con success/error, que aquí significan estado contable.",
+      "Pares contiguos: pasa en ambos modos (peor CVD 9.1 claro / 8.4 oscuro).",
+      "TODOS los pares: solo las 3 primeras ranuras. Con 5 series, magenta y naranja",
+      "quedan a ΔE 12.9, por debajo del suelo de 15 incluso con visión normal.",
+      "Por eso las comparaciones de magnitud (desglose de costes) van en BARRAS con",
+      "un solo tono de `sequential`, no en anillo con 5 colores.",
+      "En claro, aqua/amarillo/magenta quedan por debajo de 3:1 sobre blanco: exigen",
+      "etiqueta directa visible o vista de tabla. Los tres dashboards ya la traen."
+    ]
   }
 }

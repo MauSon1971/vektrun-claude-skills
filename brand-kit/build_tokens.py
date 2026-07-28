@@ -64,6 +64,34 @@ def load(path: Path) -> dict:
             if not isinstance(pair, dict) or "fg" not in pair or "bg" not in pair:
                 errors.append(f"semantic.{theme}.{role}: necesita 'fg' y 'bg'")
 
+    # `chart` sigue la misma regla de simetría que `color`, y además las rampas
+    # deben tener la MISMA longitud en ambos temas: si el tema oscuro trae una
+    # ranura menos, la serie 6 de un gráfico se queda sin color al cambiar de tema.
+    chart = kit.get("chart", {})
+    if chart:
+        if "light" not in chart:
+            errors.append("falta 'chart.light'")
+        # Solo se exigen sobre el tema claro; lo que falte en el oscuro lo caza la
+        # comprobación de simetría de abajo, sin repetir el aviso.
+        for req in ("categorical", "grid", "axis"):
+            if req not in chart.get("light", {}):
+                errors.append(f"falta 'chart.light.{req}'")
+        if "light" in chart and "dark" in chart:
+            lk, dk = set(chart["light"]), set(chart["dark"])
+            for missing in sorted(lk - dk):
+                errors.append(f"'chart.dark.{missing}' falta (el claro sí lo define)")
+            for extra in sorted(dk - lk):
+                errors.append(f"'chart.dark.{extra}' sobra (el claro no lo define)")
+            for key in sorted(lk & dk):
+                lv, dv = chart["light"][key], chart["dark"][key]
+                if isinstance(lv, list) != isinstance(dv, list):
+                    errors.append(f"chart.{key}: claro y oscuro no son del mismo tipo")
+                elif isinstance(lv, list) and len(lv) != len(dv):
+                    errors.append(
+                        f"chart.{key}: {len(lv)} tonos en claro y {len(dv)} en oscuro "
+                        "— al cambiar de tema una serie se quedaría sin color"
+                    )
+
     if errors:
         for e in errors:
             print(f"[brand-kit] ❌ {e}", file=sys.stderr)
@@ -88,6 +116,19 @@ def _vars(kit: dict, theme: str, indent: str) -> list[str]:
             if role in sem:
                 out.append(f"{indent}--color-{role}: {sem[role]['fg']};")
                 out.append(f"{indent}--color-{role}-bg: {sem[role]['bg']};")
+
+    chart = kit.get("chart", {}).get(theme, {})
+    if chart:
+        out.append("")
+        for i, hexval in enumerate(chart.get("categorical", []), 1):
+            out.append(f"{indent}--chart-{i}: {hexval};")
+        for i, hexval in enumerate(chart.get("sequential", []), 1):
+            out.append(f"{indent}--chart-seq-{i}: {hexval};")
+        for i, hexval in enumerate(chart.get("diverging", []), 1):
+            out.append(f"{indent}--chart-div-{i}: {hexval};")
+        for key in ("grid", "axis"):
+            if key in chart:
+                out.append(f"{indent}--chart-{key}: {chart[key]};")
     return out
 
 
@@ -117,15 +158,21 @@ def _static_vars(kit: dict, indent: str) -> list[str]:
     return out
 
 
-def to_css(kit: dict) -> str:
+def to_css(kit: dict, inline: bool = False) -> str:
+    """`inline=True` omite las directivas de Tailwind.
+
+    Un HTML de un solo fichero (los dashboards) mete esto dentro de un <style>,
+    donde `@import 'tailwindcss'` no significa nada y además rompe la hoja.
+    """
     meta = kit.get("meta", {})
     lines: list[str] = []
 
-    if kit.get("tailwind_v4", True):
-        lines.append("@import 'tailwindcss';")
-    else:
-        lines += ["@tailwind base;", "@tailwind components;", "@tailwind utilities;"]
-    lines.append("")
+    if not inline:
+        if kit.get("tailwind_v4", True):
+            lines.append("@import 'tailwindcss';")
+        else:
+            lines += ["@tailwind base;", "@tailwind components;", "@tailwind utilities;"]
+        lines.append("")
 
     lines.append("/* ⚠️  GENERADO — no editar a mano.")
     lines.append(f"{TAB}Fuente: brand-kit '{meta.get('slug', '?')}' v{meta.get('version', '?')}")
@@ -249,6 +296,12 @@ def check(kit: dict, target: Path) -> int:
     for theme in kit.get("semantic", {}).values():
         for pair in theme.values():
             allowed.update(v.lower() for v in pair.values())
+    for theme in kit.get("chart", {}).values():
+        for value in theme.values():
+            if isinstance(value, list):
+                allowed.update(v.lower() for v in value)
+            else:
+                allowed.add(value.lower())
 
     text = target.read_text(encoding="utf-8")
     offenders: dict[str, list[int]] = {}
@@ -275,7 +328,9 @@ def main() -> int:
     ap = argparse.ArgumentParser(description="brand-kit.json → tokens")
     ap.add_argument("kit", type=Path, help="ruta al brand-kit.json")
     ap.add_argument("-o", "--output", type=Path, help="fichero destino (por defecto stdout)")
-    ap.add_argument("--format", choices=["css", "tailwind"], default="css")
+    ap.add_argument("--format", choices=["css", "inline", "tailwind"], default="css",
+                    help="css: hoja completa · inline: sin directivas Tailwind, "
+                         "para pegar dentro de un <style> · tailwind: tailwind.config.js")
     ap.add_argument("--check", type=Path, metavar="FILE",
                     help="en vez de generar, reporta hex fuera de la paleta en FILE")
     args = ap.parse_args()
@@ -290,7 +345,10 @@ def main() -> int:
             sys.exit(f"[brand-kit] ERROR: no existe {args.check}")
         return check(kit, args.check)
 
-    out = to_css(kit) if args.format == "css" else to_tailwind(kit)
+    if args.format == "tailwind":
+        out = to_tailwind(kit)
+    else:
+        out = to_css(kit, inline=(args.format == "inline"))
 
     if args.output:
         args.output.parent.mkdir(parents=True, exist_ok=True)

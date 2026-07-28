@@ -34,6 +34,13 @@ Generar dashboard HTML standalone (single-file) con métricas financieras de un 
 - Break-even estimado
 - OpEx breakdown (top-5 categorías)
 
+> **El desglose de OpEx va en barras, no en anillo.** Era un doughnut de 5 colores hasta
+> 2026-07-28. Comparar 5 magnitudes es justo lo que una barra hace bien y un anillo hace
+> mal, y además la paleta no da: con 5 series categóricas dos de ellas quedan a ΔE 12,9,
+> por debajo del suelo de 15 **incluso con visión de color normal**. En barras la
+> identidad la lleva la etiqueta del eje, así que basta un tono y el problema desaparece.
+> Verificado con `scripts/validate_palette.js` de la skill `dataviz`.
+
 ### Bloque 4 · Cohortes (si aplica)
 - Retention curves por cohorte
 - LTV por cohorte
@@ -76,7 +83,7 @@ Layout:
 +-----------------------------------------------+
 | Chart Cohort retention (Line multi-series)    |
 +-----------------------------------------------+
-| Chart Cost breakdown (Doughnut)               |
+| Chart Cost breakdown (barras, un solo tono)   |
 +-----------------------------------------------+
 | Table detalle: mes · MRR · new · churned · net|
 +-----------------------------------------------+
@@ -122,6 +129,34 @@ cohortes: [opcional]
 - **Live data:** endpoint FastAPI en Bridge que sirve datos financial · dashboard HTML apunta a él
 
 Ahora (pre-MS-A2): datos estáticos snapshot mensual.
+
+## Brand kit — obligatorio
+
+Este dashboard **no tiene paleta propia**. Los colores salen del brand kit del
+proyecto o del cliente, así que el mismo dashboard sale con la identidad de quien
+lo recibe sin tocar una línea de CSS.
+
+```bash
+python3 ../brand-kit/render_dashboard.py template.html datos.json \
+    --kit ../brand-kit/kits/<cliente>.json -o <salida>.html
+```
+
+`render_dashboard.py` sustituye `{{TOKENS_CSS}}` por el CSS generado y el resto de
+placeholders por los datos. Si queda alguno sin rellenar, falla en vez de entregar
+un `{{HUECO}}` a la vista.
+
+**Puerta antes de entregar** — 0 colores fuera del kit:
+
+```bash
+python3 ../brand-kit/build_tokens.py --check <salida>.html
+```
+
+Reglas al editar el template:
+
+- **Nunca un hex.** Siempre `var(--color-*)`, `var(--radius-*)`, `var(--font-*)`. El `--check` los caza.
+- **`--chart-*` solo dentro de un gráfico.** Nunca en cromo de UI.
+- **Los colores semánticos significan estado.** Si algo es rojo, es que va mal — no es decoración. Para categorías sin polaridad está `--chart-*`; para escalas ordinales, intensidad.
+- El tema claro y el oscuro salen los dos del generador, y el botón de tema los alterna.
 
 ## Antipatrones
 - **NO** inventar números si Mauri no tiene datos · pide o marca "TBD"

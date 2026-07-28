@@ -5,36 +5,51 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{PRODUCTO}} · Metas OKRs</title>
   <style>
+/* Tokens del brand kit del proyecto. Los inyecta la skill:
+     python3 build_tokens.py <kit>.json --format inline
+   No escribir hex aquí: la puerta `build_tokens.py --check` los caza. */
+{{TOKENS_CSS}}
+
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font: 14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; background: #0f172a; color: #e2e8f0; padding: 24px; }
+    body { font: 14px/1.5 var(--font-sans); background: var(--color-bg); color: var(--color-fg); padding: 24px; }
     .container { max-width: 1000px; margin: 0 auto; }
     h1 { font-size: 22px; font-weight: 600; }
     h2 { font-size: 18px; font-weight: 600; margin: 0 0 8px; }
-    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; padding-bottom: 16px; border-bottom: 1px solid #1e293b; }
-    .summary { background: #1e293b; border: 1px solid #334155; border-radius: 8px; padding: 16px; margin-bottom: 24px; display: flex; gap: 24px; }
-    .summary-item .label { color: #94a3b8; font-size: 11px; text-transform: uppercase; }
+    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; padding-bottom: 16px; border-bottom: 1px solid var(--color-border); }
+    .muted { color: var(--color-fg-muted); }
+    .summary { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: 16px; margin-bottom: 24px; display: flex; gap: 24px; }
+    .summary-item .label { color: var(--color-fg-muted); font-size: 11px; text-transform: uppercase; }
     .summary-item .value { font-size: 24px; font-weight: 700; margin-top: 4px; }
-    .objective { background: #1e293b; border: 1px solid #334155; border-radius: 8px; padding: 20px; margin-bottom: 16px; }
+    .objective { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: 20px; margin-bottom: 16px; }
     .obj-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
-    .obj-meta { color: #94a3b8; font-size: 12px; }
-    .kr { padding: 10px 0; border-top: 1px solid #334155; }
+    .obj-meta { color: var(--color-fg-muted); font-size: 12px; }
+    .kr { padding: 10px 0; border-top: 1px solid var(--color-border); }
     .kr:first-of-type { border-top: none; padding-top: 12px; }
     .kr-header { display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 13px; }
-    .kr-metric { color: #94a3b8; font-size: 12px; }
-    .progress-bar { background: #334155; border-radius: 6px; height: 8px; overflow: hidden; margin: 4px 0; }
+    .kr-metric { color: var(--color-fg-muted); font-size: 12px; }
+    .progress-bar { background: var(--color-surface-alt); border-radius: var(--radius-sm); height: 8px; overflow: hidden; margin: 4px 0; }
     .progress-fill { height: 100%; transition: width 0.3s; }
-    .fill-red { background: #f87171; }
-    .fill-yellow { background: #f59e0b; }
-    .fill-green { background: #4ade80; }
-    .fill-blue { background: #60a5fa; }
-    .kr-values { font-size: 11px; color: #64748b; }
-    .milestones { background: #1e293b; border: 1px solid #334155; border-radius: 8px; padding: 20px; margin-top: 24px; }
-    .milestone { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-top: 1px solid #334155; }
+
+    /* Estos tramos SÍ son semántica de estado — el propio skill los llama
+       "at risk / on track / achieving / exceeded". El problema era que las clases
+       se llamaban por su color (.fill-red) en vez de por su significado, y por eso
+       parecían decoración. Renombradas, `semantic_reserved` se respeta sin
+       tocar la regla y el CSS se explica solo. */
+    .fill-at-risk   { background: var(--color-error); }
+    .fill-on-track  { background: var(--color-warning); }
+    .fill-achieving { background: var(--color-success); }
+    .fill-exceeded  { background: var(--color-info); }
+
+    .kr-values { font-size: 11px; color: var(--color-fg-muted); }
+    .milestones { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: 20px; margin-top: 24px; }
+    .milestone { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-top: 1px solid var(--color-border); }
     .milestone:first-of-type { border-top: none; }
     .milestone-icon { width: 20px; text-align: center; }
-    .milestone-date { color: #94a3b8; font-size: 12px; min-width: 100px; }
+    .milestone-date { color: var(--color-fg-muted); font-size: 12px; min-width: 100px; }
     .milestone-desc { flex: 1; font-size: 13px; }
-    .footer { margin-top: 32px; padding-top: 16px; border-top: 1px solid #1e293b; color: #64748b; font-size: 12px; text-align: center; }
+    .footer { margin-top: 32px; padding-top: 16px; border-top: 1px solid var(--color-border); color: var(--color-fg-muted); font-size: 12px; text-align: center; }
+    .theme-toggle { background: var(--color-surface-alt); color: var(--color-fg-muted); border: 1px solid var(--color-border); border-radius: var(--radius-sm); padding: 6px 10px; font: inherit; font-size: 12px; cursor: pointer; }
+    .theme-toggle:hover { color: var(--color-fg); }
   </style>
 </head>
 <body>
@@ -42,9 +57,12 @@
     <div class="header">
       <div>
         <h1>{{PRODUCTO}} · Metas</h1>
-        <div style="color:#94a3b8;font-size:13px;margin-top:4px">{{TIMEFRAME}}</div>
+        <div class="muted" style="font-size:13px;margin-top:4px">{{TIMEFRAME}}</div>
       </div>
-      <div style="color:#64748b;font-size:12px">Vektrun OKRs</div>
+      <div style="display:flex;align-items:center;gap:12px">
+        <span class="muted" style="font-size:12px">Vektrun OKRs</span>
+        <button class="theme-toggle" id="themeToggle" type="button" aria-label="Cambiar tema">◐ Tema</button>
+      </div>
     </div>
 
     <div class="summary">
@@ -81,10 +99,10 @@
     const data = JSON.parse(document.getElementById('okrs-data').textContent);
 
     function fillClass(pct) {
-      if (pct < 30) return 'fill-red';
-      if (pct < 70) return 'fill-yellow';
-      if (pct <= 100) return 'fill-green';
-      return 'fill-blue';
+      if (pct < 30) return 'fill-at-risk';
+      if (pct < 70) return 'fill-on-track';
+      if (pct <= 100) return 'fill-achieving';
+      return 'fill-exceeded';
     }
 
     function calcProgress(baseline, target, current) {
@@ -138,8 +156,30 @@
       const div = document.createElement('div');
       div.className = 'milestone';
       const icon = m.status === 'done' ? '✅' : m.status === 'in-progress' ? '🟡' : '⏸️';
+      // Un milestone con las claves mal escritas rendería "undefined undefined"
+      // sin quejarse. Mejor decir qué falta que entregar un hueco silencioso.
+      const faltan = ['date', 'description'].filter(k => m[k] === undefined);
+      if (faltan.length) {
+        div.innerHTML = `<div class="milestone-icon">⚠️</div><div class="milestone-desc">`
+          + `Milestone incompleto: falta ${faltan.join(' y ')}. `
+          + `Claves esperadas: date, status, description.</div>`;
+        milWrapper.appendChild(div);
+        return;
+      }
       div.innerHTML = `<div class="milestone-icon">${icon}</div><div class="milestone-date">${m.date}</div><div class="milestone-desc">${m.description}</div>`;
       milWrapper.appendChild(div);
+    });
+
+    // El atributo manda sobre la preferencia del SO, en ambas direcciones.
+    const root = document.documentElement;
+    const guardado = localStorage.getItem('vkt-theme');
+    if (guardado) root.dataset.theme = guardado;
+    document.getElementById('themeToggle').addEventListener('click', () => {
+      const oscuroAhora = root.dataset.theme
+        ? root.dataset.theme === 'dark'
+        : matchMedia('(prefers-color-scheme: dark)').matches;
+      root.dataset.theme = oscuroAhora ? 'light' : 'dark';
+      localStorage.setItem('vkt-theme', root.dataset.theme);
     });
   </script>
 </body>

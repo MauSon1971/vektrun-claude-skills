@@ -85,6 +85,34 @@ Cuando se actualiza `user-stories.md`:
 - Re-invocar skill `/kanban <slug>` desde CLI o cron
 - Timer systemd opcional (diario 06:00) para snapshot histórico
 
+## Brand kit — obligatorio
+
+Este dashboard **no tiene paleta propia**. Los colores salen del brand kit del
+proyecto o del cliente, así que el mismo dashboard sale con la identidad de quien
+lo recibe sin tocar una línea de CSS.
+
+```bash
+python3 ../brand-kit/render_dashboard.py template.html datos.json \
+    --kit ../brand-kit/kits/<cliente>.json -o <salida>.html
+```
+
+`render_dashboard.py` sustituye `{{TOKENS_CSS}}` por el CSS generado y el resto de
+placeholders por los datos. Si queda alguno sin rellenar, falla en vez de entregar
+un `{{HUECO}}` a la vista.
+
+**Puerta antes de entregar** — 0 colores fuera del kit:
+
+```bash
+python3 ../brand-kit/build_tokens.py --check <salida>.html
+```
+
+Reglas al editar el template:
+
+- **Nunca un hex.** Siempre `var(--color-*)`, `var(--radius-*)`, `var(--font-*)`. El `--check` los caza.
+- **`--chart-*` solo dentro de un gráfico.** Nunca en cromo de UI.
+- **Los colores semánticos significan estado.** Si algo es rojo, es que va mal — no es decoración. Para categorías sin polaridad está `--chart-*`; para escalas ordinales, intensidad.
+- El tema claro y el oscuro salen los dos del generador, y el botón de tema los alterna.
+
 ## Antipatrones
 - **NO** confundir kanban con task manager · esto es snapshot · no interactivo real
 - **NO** meter comentarios/threads en cards · demasiado peso HTML estático

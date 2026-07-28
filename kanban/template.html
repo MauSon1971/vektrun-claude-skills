@@ -5,32 +5,48 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{PRODUCTO}} · Kanban</title>
   <style>
+/* Tokens del brand kit del proyecto. Los inyecta la skill:
+     python3 build_tokens.py <kit>.json --format inline
+   No escribir hex aquí: la puerta `build_tokens.py --check` los caza. */
+{{TOKENS_CSS}}
+
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font: 14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; background: #0f172a; color: #e2e8f0; padding: 20px; }
+    body { font: 14px/1.5 var(--font-sans); background: var(--color-bg); color: var(--color-fg); padding: 20px; }
     .container { max-width: 1600px; margin: 0 auto; }
-    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding-bottom: 16px; border-bottom: 1px solid #1e293b; }
+    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding-bottom: 16px; border-bottom: 1px solid var(--color-border); }
     h1 { font-size: 22px; font-weight: 600; }
+    .muted { color: var(--color-fg-muted); }
     .filters { display: flex; gap: 8px; margin-bottom: 20px; align-items: center; }
-    .filter-btn { background: #1e293b; border: 1px solid #334155; color: #e2e8f0; padding: 6px 12px; border-radius: 6px; font-size: 12px; cursor: pointer; }
-    .filter-btn.active { background: #4ade80; color: #0f172a; font-weight: 600; }
-    .search { flex: 1; max-width: 300px; background: #1e293b; border: 1px solid #334155; color: #e2e8f0; padding: 6px 12px; border-radius: 6px; font-size: 13px; }
+    .filter-btn { background: var(--color-surface); border: 1px solid var(--color-border); color: var(--color-fg); padding: 6px 12px; border-radius: var(--radius-sm); font-size: 12px; cursor: pointer; }
+    /* Filtro activo = selección, no "correcto". El verde significaba estado. */
+    .filter-btn.active { background: var(--color-primary); color: var(--color-surface); font-weight: 600; border-color: var(--color-primary); }
+    .search { flex: 1; max-width: 300px; background: var(--color-surface); border: 1px solid var(--color-border); color: var(--color-fg); padding: 6px 12px; border-radius: var(--radius-sm); font-size: 13px; }
     .board { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
-    .col { background: #1e293b; border: 1px solid #334155; border-radius: 8px; padding: 12px; min-height: 400px; }
-    .col-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid #334155; font-weight: 600; }
-    .col-header .count { background: #334155; padding: 2px 8px; border-radius: 10px; font-size: 11px; color: #94a3b8; }
-    .card { background: #0f172a; border: 1px solid #334155; border-radius: 6px; padding: 10px; margin-bottom: 8px; cursor: pointer; transition: border-color 0.15s; }
-    .card:hover { border-color: #4ade80; }
-    .card-header { display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 11px; color: #94a3b8; }
+    .col { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: 12px; min-height: 400px; }
+    .col-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--color-border); font-weight: 600; }
+    .col-header .count { background: var(--color-surface-alt); padding: 2px 8px; border-radius: 10px; font-size: 11px; color: var(--color-fg-muted); }
+    .card { background: var(--color-bg); border: 1px solid var(--color-border); border-radius: var(--radius-sm); padding: 10px; margin-bottom: 8px; cursor: pointer; transition: border-color 0.15s; }
+    .card:hover { border-color: var(--color-primary); }
+    .card-header { display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 11px; color: var(--color-fg-muted); }
     .card-title { font-weight: 500; font-size: 13px; margin-bottom: 4px; }
-    .card-story { font-size: 11px; color: #94a3b8; line-height: 1.4; }
-    .card-footer { display: flex; gap: 8px; margin-top: 8px; font-size: 10px; color: #64748b; align-items: center; }
-    .priority-must { background: #f87171; color: #0f172a; padding: 1px 6px; border-radius: 4px; font-weight: 600; }
-    .priority-should { background: #f59e0b; color: #0f172a; padding: 1px 6px; border-radius: 4px; font-weight: 600; }
-    .priority-could { background: #60a5fa; color: #0f172a; padding: 1px 6px; border-radius: 4px; font-weight: 600; }
-    .effort { background: #334155; padding: 1px 6px; border-radius: 4px; }
-    .footer { margin-top: 24px; padding-top: 16px; border-top: 1px solid #1e293b; color: #64748b; font-size: 12px; text-align: center; }
-    .progress-bar { display: inline-block; width: 60px; height: 4px; background: #334155; border-radius: 2px; overflow: hidden; margin-left: 6px; vertical-align: middle; }
-    .progress-fill { height: 100%; background: #4ade80; }
+    .card-story { font-size: 11px; color: var(--color-fg-muted); line-height: 1.4; }
+    .card-footer { display: flex; gap: 8px; margin-top: 8px; font-size: 10px; color: var(--color-fg-muted); align-items: center; }
+
+    /* MoSCoW es una escala ORDINAL, no un estado. Antes iba en rojo/ámbar/azul, y
+       un chip rojo sobre "Must" dice *peligro* cuando quiere decir *importante*.
+       Lo ordinal se codifica con intensidad: la prioridad se lee por el peso
+       visual, y rojo/ámbar quedan libres para significar estado de verdad. */
+    .priority { padding: 1px 6px; border-radius: var(--radius-sm); font-weight: 600; border: 1px solid transparent; }
+    .priority-must   { background: var(--color-primary); color: var(--color-surface); border-color: var(--color-primary); }
+    .priority-should { background: var(--color-surface-alt); color: var(--color-fg); border-color: var(--color-primary); }
+    .priority-could  { background: var(--color-surface-alt); color: var(--color-fg-muted); }
+
+    .effort { background: var(--color-surface-alt); padding: 1px 6px; border-radius: var(--radius-sm); }
+    .footer { margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--color-border); color: var(--color-fg-muted); font-size: 12px; text-align: center; }
+    .progress-bar { display: inline-block; width: 60px; height: 4px; background: var(--color-surface-alt); border-radius: 2px; overflow: hidden; margin-left: 6px; vertical-align: middle; }
+    .progress-fill { height: 100%; background: var(--color-primary); }
+    .theme-toggle { background: var(--color-surface-alt); color: var(--color-fg-muted); border: 1px solid var(--color-border); border-radius: var(--radius-sm); padding: 6px 10px; font: inherit; font-size: 12px; cursor: pointer; }
+    .theme-toggle:hover { color: var(--color-fg); }
     @media (max-width: 900px) { .board { grid-template-columns: 1fr 1fr; } }
     @media (max-width: 500px) { .board { grid-template-columns: 1fr; } }
   </style>
@@ -40,9 +56,12 @@
     <div class="header">
       <div>
         <h1>{{PRODUCTO}} · Kanban</h1>
-        <div style="color:#94a3b8;font-size:12px;margin-top:4px">Sprint {{SPRINT}} · Actualizado {{FECHA}}</div>
+        <div class="muted" style="font-size:12px;margin-top:4px">Sprint {{SPRINT}} · Actualizado {{FECHA}}</div>
       </div>
-      <div id="summary" style="color:#94a3b8;font-size:13px"></div>
+      <div style="display:flex;align-items:center;gap:12px">
+        <span id="summary" class="muted" style="font-size:13px"></span>
+        <button class="theme-toggle" id="themeToggle" type="button" aria-label="Cambiar tema">◐ Tema</button>
+      </div>
     </div>
 
     <div class="filters">
@@ -99,7 +118,7 @@
             <div class="card-title">${s.titulo}</div>
             <div class="card-story">${s.historia}</div>
             <div class="card-footer">
-              <span class="priority-${s.prioridad.toLowerCase()}">${s.prioridad}</span>
+              <span class="priority priority-${s.prioridad.toLowerCase()}">${s.prioridad}</span>
               <span>👤 ${s.owner||'?'}</span>
               <span>${s.criteriosDone}/${s.criteriosTotal}</span>
               <span class="progress-bar"><span class="progress-fill" style="width:${pct}%"></span></span>
@@ -124,6 +143,18 @@
     });
     document.getElementById('search').addEventListener('input', e => { search = e.target.value; render(); });
     render();
+
+    // El atributo manda sobre la preferencia del SO, en ambas direcciones.
+    const root = document.documentElement;
+    const guardado = localStorage.getItem('vkt-theme');
+    if (guardado) root.dataset.theme = guardado;
+    document.getElementById('themeToggle').addEventListener('click', () => {
+      const oscuroAhora = root.dataset.theme
+        ? root.dataset.theme === 'dark'
+        : matchMedia('(prefers-color-scheme: dark)').matches;
+      root.dataset.theme = oscuroAhora ? 'light' : 'dark';
+      localStorage.setItem('vkt-theme', root.dataset.theme);
+    });
   </script>
 </body>
 </html>

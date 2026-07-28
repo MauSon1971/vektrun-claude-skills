@@ -95,6 +95,16 @@
       "additionalProperties": false
     },
 
+    "chart": {
+      "type": "object",
+      "description": "Colores de marca de datos. NO son colores de UI: `--chart-*` solo puede aparecer dentro de un gráfico (series, rejilla, ejes). Existe para que codificar categorías no obligue a robar los colores semánticos, que significan estado.",
+      "properties": {
+        "light": { "$ref": "#/$defs/chartSet" },
+        "dark": { "$ref": "#/$defs/chartSet" }
+      },
+      "additionalProperties": false
+    },
+
     "rules": {
       "type": "object",
       "properties": {
@@ -139,6 +149,35 @@
       "properties": {
         "fg": { "$ref": "#/$defs/hex" },
         "bg": { "$ref": "#/$defs/hex" }
+      }
+    },
+
+    "chartSet": {
+      "type": "object",
+      "required": ["categorical", "grid", "axis"],
+      "additionalProperties": false,
+      "properties": {
+        "categorical": {
+          "type": "array",
+          "description": "Identidad: series que son cosas distintas. Se asignan en orden fijo y NUNCA se reciclan — un color pertenece a la entidad, no a su posición en el ranking. Ningún tono debe leerse como éxito o error de un vistazo, o el orden mentirá. Valida con scripts/validate_palette.js de la skill dataviz antes de tocar un valor.",
+          "items": { "$ref": "#/$defs/hex" },
+          "minItems": 3,
+          "maxItems": 8
+        },
+        "sequential": {
+          "type": "array",
+          "description": "Magnitud: un solo tono, claro→oscuro. Es el valor por defecto para comparar cantidades — más seguro que el categórico, porque la identidad la lleva la etiqueta del eje y no el color.",
+          "items": { "$ref": "#/$defs/hex" },
+          "minItems": 3
+        },
+        "diverging": {
+          "type": "array",
+          "description": "Polaridad respecto a un punto neutro: dos tonos opuestos con un gris en medio. Nunca un tono en el punto medio.",
+          "items": { "$ref": "#/$defs/hex" },
+          "minItems": 3
+        },
+        "grid": { "$ref": "#/$defs/hex" },
+        "axis": { "$ref": "#/$defs/hex" }
       }
     }
   }

@@ -105,8 +105,13 @@ brand-kit/kits/                                  ← SOLO kits publicables
 ~/vault/DRV/CORP/<ENTIDAD>/_MEDIA/brand-kit.json ← entidades y clientes  (private)
 ```
 
-**Este repo es MIT y público.** Un `acme-corp.json` aquí publica la paleta del cliente y,
-peor, señala la relación comercial. `scripts/validate_skills.py` **falla** si aparece un
+**Este repo es MIT y público.** Un kit ahí publica la paleta de la empresa, y si es de un
+tercero además señala la relación comercial.
+
+Con todo el trabajo interno (MANNY, TPLUS y demás entidades del grupo son empresas del
+propio SAdmin) el segundo motivo decae, pero **el primero no**: la identidad visual de
+`Manny Emprendimientos SL` o `Trastero Plus SL` en un repo público sigue siendo material
+corporativo expuesto sin decidirlo. `scripts/validate_skills.py` **falla** si aparece un
 kit sin `visibility: public` — y el valor por defecto es `private`, así que olvidarse del
 campo no sirve de vía de escape.
 

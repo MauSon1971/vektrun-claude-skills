@@ -3,7 +3,7 @@
 
     python3 query_tools.py --need logo
     python3 query_tools.py --need logo --include-paid
-    python3 query_tools.py --need video --commercial          # solo licencia apta para cliente
+    python3 query_tools.py --need video --commercial          # descarta tiers no comerciales
     python3 query_tools.py --validate
     python3 query_tools.py --format md -o TOOLS.md
 
@@ -15,7 +15,7 @@ Códigos de salida — son un contrato, no decoración:
     0  hay candidata gratuita  → úsala, sin preguntar
     3  no hay gratuita         → PARAR y preguntar al humano, con el importe
     4  catálogo obsoleto       → úsala, pero di de cuándo es el precio
-    5  licencia incompatible   → la gratuita existe pero no sirve para cliente
+    5  licencia incompatible   → la gratuita existe pero no vale para uso comercial
     2  error de uso o catálogo inválido
 
 Sin dependencias externas.
@@ -34,7 +34,8 @@ EXIT_NO_FREE = 3
 EXIT_STALE = 4
 EXIT_LICENSE = 5
 
-# Licencias que NO valen para un encargo de cliente.
+# Licencias que NO valen para uso comercial. Comercial ≠ cliente externo: el
+# material de una empresa propia (MANNY, TPLUS) también es actividad de negocio.
 LICENCIA_NO_COMERCIAL = {"non-commercial-free-tier"}
 
 
@@ -123,7 +124,7 @@ def buscar(cat: dict, need: str | None, categoria: str | None,
         if not gratis and not incluir_pago:
             continue
         if solo_comercial:
-            # Para un encargo de cliente: o la licencia es apta, o la de pago lo arregla.
+            # Para uso comercial: o la licencia es apta, o la de pago lo arregla.
             if t["output"]["license"] in LICENCIA_NO_COMERCIAL and not incluir_pago:
                 continue
             if gratis and t["free"].get("commercial_use") is False and not incluir_pago:
@@ -158,8 +159,8 @@ def linea(t: dict) -> str:
     no_comercial = (t["output"]["license"] in LICENCIA_NO_COMERCIAL
                     or t["free"].get("commercial_use") is False)
     if t["free"]["available"]:
-        # "gratis pero no para cliente" tiene que verse de un vistazo, o alguien
-        # lo usará en un encargo creyendo que estaba autorizado.
+        # "gratis pero no comercial" tiene que verse de un vistazo, o alguien lo
+        # usará en material de MANNY o TPLUS creyendo que estaba autorizado.
         tramo = "gratis⚠" if no_comercial else "gratis "
     else:
         tramo = "pago   "
@@ -200,7 +201,10 @@ def main() -> int:
     ap.add_argument("--include-paid", action="store_true",
                     help="incluir herramientas de pago · SOLO si el humano lo ha autorizado")
     ap.add_argument("--commercial", action="store_true",
-                    help="descartar lo que no se pueda usar en un encargo de cliente")
+                    help="el resultado sostiene una actividad de negocio (una web de MANNY, "
+                         "una locución de TPLUS). Descarta los tiers no comerciales. "
+                         "OJO: interno no es lo mismo que no comercial — MAN y TPL son "
+                         "empresas, aunque sean del propio SAdmin")
     ap.add_argument("--validate", action="store_true")
     ap.add_argument("--format", choices=["line", "json", "md"], default="line")
     ap.add_argument("-o", "--output", type=Path)
@@ -255,8 +259,9 @@ def main() -> int:
               or t["free"].get("commercial_use") is False]
 
     if riesgo:
-        print("\n[toolbox] ⚠️  licencia: el tier gratuito de estas NO vale para un encargo de cliente:",
+        print("\n[toolbox] ⚠️  licencia: el tier gratuito de estas NO vale para uso comercial",
               file=sys.stderr)
+        print("             (una web de MANNY o una locución de TPLUS lo son):", file=sys.stderr)
         for t in riesgo:
             print(f"             {t['id']} ({t['output']['license']})", file=sys.stderr)
         if not args.include_paid:

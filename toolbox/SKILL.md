@@ -63,7 +63,18 @@ python3 query_tools.py --format md -o TOOLS.md        # tabla legible en un PR
 Un catálogo de herramientas no es una lista de nombres. Lo que hace falta saber para
 elegir es:
 
-- **`output.license`** — de quién es el resultado. `non-commercial-free-tier` significa que **el tier gratuito no sirve para un encargo de cliente** por buena que sea la salida. Sin este campo, "gratis por defecto" genera responsabilidad legal. Casos reales en el catálogo: ElevenLabs, Suno, Gamma, y el plan hobby de Vercel.
+- **`output.license`** — de quién es el resultado. `non-commercial-free-tier` significa que **el tier gratuito no sirve para uso comercial** por buena que sea la salida. Sin este campo, "gratis por defecto" genera responsabilidad legal. Casos reales en el catálogo: ElevenLabs, Suno, Gamma, y el plan hobby de Vercel.
+
+  > **"Interno" y "no comercial" no son lo mismo.** Todo el trabajo actual es interno —
+  > MANNY (Manny Emprendimientos SL) y TPLUS (Trastero Plus SL) son empresas del propio
+  > SAdmin, no clientes de terceros. Pero **son empresas**: una landing que anuncia sus
+  > pisos o una locución que vende su servicio es **uso comercial**, aunque no haya un
+  > tercero de por medio. Lo que decae es el marco de "entregable a cliente externo", no
+  > la licencia.
+  >
+  > `--commercial` se pasa cuando el resultado **sostiene una actividad de negocio**.
+  > Sin el flag quedan los usos que de verdad no lo son: prototipos, pruebas y pantallas
+  > internas que no se publican.
 - **`paid.unit_costs[]`** — coste por unidad **con su spec**. "Higgsfield $50" no es accionable; "GPT Image 2 low 1K = 0,5 créditos = $0,025" sí.
 - **`access[]`** — `api`/`cli`/`mcp` significa que una skill puede *ejecutarla*; `web-manual` significa que solo puede *instruir* al humano.
 - **`verified_on`** — es a `tools.json` lo que `derived_from` es a `brand-kit.json`. Sin él, en seis meses el catálogo miente con confianza.

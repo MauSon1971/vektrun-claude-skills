@@ -49,7 +49,8 @@
             "enum": ["api", "cli", "mcp", "library", "self-host", "web-manual", "desktop-app"]
           }
         },
-        "endpoint": { "type": "string" },
+        "site": { "type": "string", "description": "Dónde se contrata o se usa. Es lo que hace falta para ir a darse de alta." },
+        "endpoint": { "type": "string", "description": "Base de la API. Distinto del sitio: no lo rellenes con la home." },
         "auth": { "enum": ["none", "account-free", "api-key", "oauth", "license-seat"] },
 
         "free": {

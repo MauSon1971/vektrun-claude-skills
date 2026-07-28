@@ -62,6 +62,7 @@
       "category": "gateway",
       "does": "Pasarela multi-modelo de imagen y vídeo con créditos unificados. Tiene MCP oficial.",
       "access": ["api", "mcp", "web-manual"],
+      "site": "https://higgsfield.ai/",
       "auth": "api-key",
       "free": { "available": false, "limit": null, "limit_kind": null, "watermark": false, "commercial_use": null },
       "paid": {
@@ -83,7 +84,11 @@
       "status": "reported",
       "source": "IMPERIO/CURSO/agentes-claude-code/MODULO_05.md",
       "verified_on": "2026-07-28",
-      "notes": ["$0,049 por crédito según la fuente. Los usd de arriba son derivados de ese ratio, no tarifas publicadas."]
+      "notes": [
+        "$0,049 por crédito según la fuente. Los usd de arriba son derivados de ese ratio, no tarifas publicadas.",
+        "Proveedor de PAGO sin tier gratuito: cualquier uso pasa por la puerta 1 de `frame`.",
+        "La base de la API no está anotada — hay que sacarla de su documentación antes de cablear nada."
+      ]
     },
     {
       "id": "kie-ai",

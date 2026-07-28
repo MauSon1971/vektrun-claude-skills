@@ -156,6 +156,8 @@ def linea(t: dict) -> str:
     if precio:
         partes.append(precio)
     partes.append(f"licencia: {t['output']['license']}")
+    if t.get("site"):
+        partes.append(t["site"])
     return " · ".join(p for p in partes if p)
 
 

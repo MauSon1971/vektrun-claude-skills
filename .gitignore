@@ -3,6 +3,8 @@
 *.swp
 *.tmp
 .DS_Store
+_TEMP/
 __pycache__/
 _backups/
 _ejected/
+spend.jsonl

@@ -15,24 +15,20 @@ Producir spec de UI implementable: pantallas principales + componentes + design 
 
 ## Estructura
 
-### 1. Design tokens
+### 1. Design tokens — **aquí no se definen**
 
-```
-Colors:
-  primary: <hex> (uso principal)
-  secondary: <hex>
-  accent: <hex>
-  bg: <hex> (fondo default)
-  fg: <hex> (texto principal)
-  muted: <hex>
-  success: <hex>
-  warning: <hex>
-  error: <hex>
+Los tokens **no** se escriben en este documento. Viven en el `brand-kit.json` del
+proyecto, que es la única fuente de verdad y de donde sale el CSS.
 
-Spacing scale (Tailwind): 1(4px) 2(8px) 3(12px) 4(16px) 6(24px) 8(32px)
-Radius: sm(4px) md(8px) lg(12px) full(9999px)
-Font: <family> · scale text-xs 12/16 · text-sm 14/20 · text-base 16/24 · text-lg 18/28 · text-xl 20/28
-```
+- ¿El proyecto ya tiene kit? Resuélvelo con la skill **`brand-kit`** y **cítalo por su ruta**.
+- ¿No tiene? La skill **`brand-extract`** lo crea: de la web del cliente, o por entrevista guiada.
+
+**Este documento no define ni un color.** Hasta 2026-07-28 sí lo hacía, con un formato
+propio en texto plano, y eso creaba dos fuentes de verdad para lo mismo — que es
+exactamente lo que hizo divergir a `cortex-books` de `cortex-bridge`.
+
+Lo que sí aporta este documento es lo de abajo: componentes, pantallas, flujos y
+estados. Eso es suyo y no lo cubre nadie más.
 
 ### 2. Componentes atómicos (design system)
 
@@ -95,6 +91,8 @@ Journeys clave del PRD como flows visuales.
 - No componer designs de Dribbble sin adaptar al brand Vektrun
 
 ## Ver también
+- [[brand-kit]] · **la fuente de verdad de los tokens** · este documento no define colores
+- [[brand-extract]] · crea el kit si el proyecto o el cliente no lo tiene
 - [[plan-user-stories]]
 - [[critique]] · valida UX post-implementación
 - [[polish]] · pase final visual

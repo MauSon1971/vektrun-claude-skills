@@ -24,6 +24,9 @@ iteración regenera la página entera.
 Un `brand-kit.json` (skill `brand-kit`). Sin él, el resultado no será consistente con
 nada y tendrás que corregir marca a mano en cada iteración.
 
+¿El cliente no tiene kit? **`brand-extract`** lo crea: de su web viva, o por entrevista
+guiada. Empezar sin kit es empezar con la identidad equivocada.
+
 ## Las cinco fases
 
 ### F · Foundation — planificar en conversación, no en el generador
@@ -71,22 +74,39 @@ Qué · para quién · acción objetivo
 la que ahorra el dinero: corregir un prompt cuesta cero, corregir una página generada
 cuesta una generación entera.
 
+**Y aquí se autoriza el gasto.** Si el plan usa alguna herramienta de pago, el
+`frame_*.md` lleva escrito **el importe y qué mejora frente a la gratuita**, y la puerta
+no pasa sin un sí explícito. Consulta el catálogo con
+`toolbox/query_tools.py --need <lo que sea>` — por defecto solo devuelve gratuitas.
+
 ### R · Render — assets estáticos
 
 **El generador de HTML no genera imágenes.** Es un constructor de HTML/CSS/JS: puede
 dibujar formas y animarlas con CSS, pero no producirá una fotografía ni una textura.
 
-- **Ya implementado**: `browser-agent/agents/davinci.py` — Flux (BFL), Ideogram, Recraft, Stability. Toma el prompt, devuelve el fichero.
-- **Modo gratuito**: si no hay presupuesto, `davinci` genera solo el prompt y lo pegas tú en la herramienta que uses.
+Lo cubre la skill **`davinci`**:
+
+```bash
+python3 davinci/render.py plan.json              # gratuito · no gasta nada
+python3 davinci/render.py plan.json --budget 3   # solo tras autorizar en la puerta 1
+```
+
+- **Sin `--budget` no llama a ninguna API de pago.** Elige la herramienta gratuita adecuada a cada asset y te da las instrucciones.
+- Te dice además el **límite** del tier gratuito y avisa de la **licencia** — gratis y usable no son lo mismo, y hay tiers gratuitos cuyo output no vale para un cliente.
 - **Logos, no.** Los logos se importan, no se generan. Es la única recomendación del propio equipo de diseño de Anthropic que conviene respetar sin discutir.
 
 ### A · Animate — vídeo en loop
 
-🔴 **BLOQUEADO: no hay proveedor de vídeo decidido** (fal.ai / Replicate / Higgsfield /
-ComfyUI self-hosted). Decisión pendiente del SAdmin.
+🟡 **Sin proveedor de vídeo generativo decidido** (fal.ai / Replicate / Higgsfield).
+Decisión pendiente del SAdmin.
 
-Mientras tanto: **salta esta fase y sigue**. Todo lo demás funciona sin vídeo; lo único
-que no sale son los fondos cinematográficos en loop.
+Pero **ya no está sin salida**. El catálogo ofrece dos caminos que no cuestan nada:
+
+- **Pexels** — vídeo libre, suficiente para un fondo en loop.
+- **Remotion** — vídeo programático con React, renderizado en local: determinista, sin coste por segundo, y encaja con el brand kit porque al final es CSS. No sirve para fotorrealismo; verifica su licencia antes de usarlo con cliente.
+
+Si ninguno vale para el encargo, **salta esta fase y sigue**: todo lo demás funciona sin
+vídeo.
 
 Cuando se desbloquee, el truco que importa: **el frame inicial y el final deben ser la
 misma imagen**, o el loop dará un salto visible en cada vuelta.
@@ -108,7 +128,7 @@ En orden, cada una es una puerta:
 
 | # | Puerta | Herramienta | Criterio de paso |
 |---|---|---|---|
-| 2 | Marca | `build_tokens.py --check` | **0** colores fuera del kit |
+| 2 | Marca | `brand-kit/build_tokens.py --check` | **0** colores fuera del kit |
 | 3 | UX/UI | `critique` | **0** issues HIGH |
 | 4 | Pulido | `polish` | — (no es puerta, es pase) |
 | 5 | Técnica | `web-audit` | headers, CSP, a11y, Lighthouse |
@@ -150,7 +170,10 @@ tweaks (Fase 1 del roadmap).
 
 ## Ver también
 
-- `brand-kit` · precondición
+- `brand-kit` · precondición · los tokens
+- `brand-extract` · crea el kit del cliente si no lo tiene
+- `toolbox` · con qué se produce cada cosa y cuánto cuesta · gratis por defecto
+- `davinci` · fase R · assets de imagen
 - `build-forja` · N variantes en paralelo en la fase M
 - `critique` · `polish` · `web-audit` · `despachar` · puertas de la fase E
 - `landing` · estructura de 7 secciones si el encargo es una landing

@@ -106,6 +106,9 @@ con solo el atributo no se respeta la preferencia del sistema.
 
 ## Ver también
 
+- `brand-extract` · crea kits de cliente (web viva o entrevista) · multi-kit y privacidad
+- `plan-ui-design` · consume estos tokens; ya no define los suyos
+- `toolbox` · mismo criterio de procedencia (`derived_from` ↔ `verified_on`)
 - `frame` · consume el kit en la fase Foundation
 - `critique` · audita el resultado (contraste, foco, consistencia)
 - `/brain/_MD/CORP/DECISIONS/2026-07-28_suite-diseno-vektrun-vs-claude-design.md` · análisis que originó esto

@@ -1,14 +1,20 @@
 ---
 name: landing
-description: "Genera landing page alta conversión standalone: hero, features, social proof, pricing, FAQ, CTA final. SEO-ready, mobile-first, sub 1s FCP. SvelteKit o Next.js según proyecto. Trigger words: 'landing', 'landing page', 'homepage', 'hero page'."
+description: "Vocabulario de secciones de una landing de alta conversión: hero, problema, solución, prueba social, precios, FAQ, CTA. Lo consume la fase F de /frame — esta skill NO genera, aporta la estructura. Trigger words: 'secciones landing', 'estructura landing', 'qué lleva una landing', 'anatomía landing'."
 ---
 
 # landing — Landing page alta conversión
 
 ## Objetivo
-Landing standalone deployable en subdominio o path root · conversion-optimized.
+
+**Esta skill no genera nada.** Aporta el vocabulario de secciones que consume la
+**fase F de `frame`**, que es donde se planifica, y `frame` es quien construye.
+
+Antes era una skill generadora en paralelo a `frame`, y eso dejaba dos caminos para
+lo mismo: uno con puertas de calidad y otro sin ellas.
 
 ## Precondición
+- `frame` (el método) y `brand-kit` (los tokens) — esta skill no define colores
 - Producto definido (mínimo pitch + propuesta valor)
 - Ideal: outputs del `/plan` (BMC + PRD)
 - Dominio + SSL preparados
@@ -76,7 +82,9 @@ Landing standalone deployable en subdominio o path root · conversion-optimized.
 - No formulario largo en hero · solo email + CTA
 
 ## Ver también
-- [[web-audit]] · valida perf/a11y/SEO
+- [[frame]] · **quien construye** · esta skill solo le da la estructura en la fase F
+- [[brand-kit]] · los tokens · aquí no se define ni un color
+- [[web-audit]] · valida perf/a11y/SEO (puerta 5 de frame)
 - [[critique]] · UX 10 dims
 - [[polish]] · visual final
 - [[plan-master-blueprint]] · fuente de mensajes

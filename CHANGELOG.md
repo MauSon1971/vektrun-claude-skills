@@ -2,6 +2,82 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) · Semver.
 
+## [1.2.0] · 2026-07-28
+
+Suite de diseño completa (`cortex-design`). Ampliación pedida por el SAdmin: no una
+skill con un kit, sino una **suite multi-cliente** — partiendo de la identidad del
+cliente salen sus pantallas, reportes y dashboards.
+
+Forma: skills en el harness, como THE FORGE. Sin app desplegada, sin DB, sin Keycloak.
+
+### Added
+
+**Design suite (3 skills nuevas · 42 en total):**
+- `toolbox` — 54 herramientas de producción visual con coste por unidad, licencia del
+  output y par gratis/pago. Extraídas del KB de Imperio Agéntico más las alternativas
+  libres que ese corpus no cubre. **Gratis por defecto**, mecanizado en el binario:
+  hay que escribir `--include-paid` para ver las de pago.
+- `brand-extract` — el kit del cliente desde su web viva (lee las custom properties de
+  `:root`) o por entrevista guiada. Confianza por campo; `build_tokens.py` se niega a
+  compilar mientras un rol obligatorio esté en `none`.
+- `davinci` — assets de imagen. Sin `--budget` no llama a ninguna API de pago.
+
+**brand-kit:**
+- Bloque `chart` (categórico, secuencial, divergente, rejilla, ejes) con la misma
+  validación de simetría que `color`.
+- `--format inline` para HTML de un solo fichero.
+- `check_contrast.py` — contraste WCAG sin navegador.
+- `render_dashboard.py` — template + datos + kit → dashboard.
+- `meta.visibility` y bloque `extraction`.
+
+### Changed
+
+- **Los 3 dashboards (`roi`, `kanban`, `metas`) salen del brand kit.** Tenían la paleta
+  slate escrita a mano tres veces, sin coincidir en un solo valor con el kit. Ahora el
+  mismo dashboard se entrega con la identidad del cliente que lo recibe. Tema claro por
+  primera vez, con botón que gana al SO en ambas direcciones.
+- **El desglose de OpEx pasa de anillo a barras.** Con 5 series categóricas dos quedan a
+  ΔE 12.9, por debajo del suelo de 15 incluso con visión de color normal (medido con
+  `validate_palette.js` de la skill `dataviz`). En barras la identidad la lleva la
+  etiqueta del eje y basta un tono.
+- **MoSCoW en `kanban` deja de codificarse con color.** Es una escala ordinal: un chip
+  rojo sobre "Must" dice *peligro* cuando quiere decir *importante*. Ahora es intensidad.
+- **`metas`: clases renombradas al significado** que ya tenían (`.fill-red` →
+  `.fill-at-risk`). La regla `semantic_reserved` sobrevive intacta.
+- **`plan-ui-design` deja de definir tokens.** Definía un formato propio que competía con
+  `brand-kit.json`: dos fuentes de verdad para lo mismo, que es justo lo que hizo
+  divergir a cortex-books de cortex-bridge.
+- **`landing` se subordina a `frame`.** Deja de ser una skill generadora en paralelo y
+  pasa a ser el vocabulario de secciones que consume la fase F.
+
+### Fixed
+
+- **4 fallos WCAG AA en la paleta heredada**, ninguno introducido por los gráficos. El
+  peor y más silencioso: `cortex-books` no declara `--color-secondary` en oscuro, así que
+  heredaba el valor claro por accidente — y ese valor es ilegible sobre fondo oscuro
+  (3.31:1). Corregidos los tres valores en el kit, que ahora diverge de `app.css` hasta
+  que se regenere.
+
+### Security
+
+- **Guardarraíl de privacidad de kits.** Este repo es MIT y público: un kit de cliente
+  aquí publica su paleta y señala la relación comercial. `validate_skills.py` falla si
+  hay un kit sin `visibility: public`, y el valor por defecto es `private` — olvidarse
+  del campo no sirve de vía de escape. Los privados van a `DRV/CORP/<ENTIDAD>/_MEDIA/`.
+- `output.license` en el catálogo: un tier gratuito no comercial **no vale** para un
+  encargo de cliente. Sin ese campo, "gratis por defecto" genera responsabilidad legal.
+
+### Known / no resuelto
+
+- **Fase A (vídeo) sin proveedor generativo decidido**, pero ya no sin salida: Pexels da
+  vídeo libre y Remotion renderiza en local sin coste por segundo.
+- **La divergencia entre módulos sigue sin resolver.** `cortex-bridge` y `cortex-projects`
+  usan otra paleta; adoptar el kit les cambia el aspecto. Es decisión del SAdmin y esta
+  versión **no la aplica**.
+- **No hay material de marca de ninguna entidad del grupo.** Los seis
+  `DRV/CORP/*/_MEDIA/` están vacíos.
+- Panel de tweaks → v1.3.0.
+
 ## [1.1.0] · 2026-07-28
 
 Design suite · Fase 0. Origen: análisis `2026-07-28_suite-diseno-vektrun-vs-claude-design.md`
@@ -86,9 +162,11 @@ Primera release · 36 skills iniciales.
 
 ## Roadmap
 
-### [1.2.0] · planned
-- Design suite Fase 1 · panel de tweaks (sliders sobre custom properties, sin llamadas al LLM)
-  + preview con anotación sobre screenshot + linter de marca completo
+### [1.3.0] · planned
+- **Panel de tweaks** · sliders sobre las custom properties, sin llamadas al LLM. Es lo que
+  mata el gasto de iteración: veinte "el azul un poco más oscuro" pasan a costar cero
+- Preview con anotación sobre screenshot (sustituto del editor de manipulación directa)
+- Linter de marca completo (`--check` hoy solo caza hex; no ve `rgb()`, `hsl()` ni `oklch()`)
 - HTML templates real-world dogfood con proyectos clientes
 - Metabase híbrido dashboards live (post MS-A2 hardware)
 - Sub-skills adicionales según demanda usuarios

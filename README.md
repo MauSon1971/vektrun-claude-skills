@@ -1,6 +1,6 @@
 # Vektrun Claude Skills
 
-39 skills para Claude Code (compatible con Codex/Cursor via AGENTS.md) que integran la metodología **THE FORGE** de Benjamin Cordero + adaptaciones Vektrun (no-vendor-lockin, multi-agente, Bridge).
+42 skills para Claude Code (compatible con Codex/Cursor via AGENTS.md) que integran la metodología **THE FORGE** de Benjamin Cordero + adaptaciones Vektrun (no-vendor-lockin, multi-agente, Bridge).
 
 ## Instalación
 
@@ -15,7 +15,7 @@ O selectivo:
 cp -r ~/vektrun-claude-skills/{crisol,plan,despachar} ~/.claude/skills/
 ```
 
-## Skills incluidos (39)
+## Skills incluidos (42)
 
 ### 🎯 Core methodology
 
@@ -35,7 +35,7 @@ cp -r ~/vektrun-claude-skills/{crisol,plan,despachar} ~/.claude/skills/
 | `plan-tech-specs` | Technical Specification alineado no-vendor-lockin |
 | `plan-ux-research` | JTBD + competitive + insights |
 | `plan-user-stories` | User stories MoSCoW con acceptance criteria |
-| `plan-ui-design` | Design tokens + wireframes + a11y |
+| `plan-ui-design` | Wireframes + componentes + flujos · los tokens los pone `brand-kit` |
 | `plan-case-log` | Casos end-to-end con datos concretos |
 | `plan-pre-mortem` | Fracaso a 6 meses · riesgos + mitigaciones |
 | `plan-security-audit` | Checklist OWASP + supply chain + AuthN/Z |
@@ -48,12 +48,21 @@ cp -r ~/vektrun-claude-skills/{crisol,plan,despachar} ~/.claude/skills/
 | `build-yunque` | Manual fase-a-fase con checkpoint humano |
 | `build-forja` | Paralelo · N Agent tool calls · cherry-pick |
 
-### 🎨 Design suite
+### 🎨 Design suite (`cortex-design`)
+
+Suite de diseño multi-cliente: partiendo de la identidad del cliente salen sus pantallas,
+reportes y dashboards. `frame` es la fachada; las demás son capacidades con dato propio.
 
 | Skill | Función |
 |---|---|
-| `brand-kit` | Diseño como dato versionado · `brand-kit.json` → tokens CSS / tailwind.config.js · check de colores fuera de paleta |
-| `frame` | Método F.R.A.M.E · planificar barato → assets → un solo one-shot → puertas de calidad |
+| `frame` | **Fachada** · método F.R.A.M.E con 6 puertas · planificar barato → assets → un solo one-shot → entrega |
+| `brand-kit` | Diseño como dato versionado · `brand-kit.json` → tokens CSS / tailwind.config.js · `--check` de paleta · contraste WCAG |
+| `brand-extract` | Kit del cliente desde su web viva o por entrevista · confianza por campo · privacidad de kits |
+| `toolbox` | 54 herramientas con coste por unidad y licencia del output · **gratis por defecto** |
+| `davinci` | Assets de imagen · sin `--budget` no gasta un céntimo |
+
+Los dashboards `roi`, `kanban` y `metas` consumen el brand kit: el mismo dashboard sale
+con la identidad del cliente que lo recibe.
 
 ### 🚢 Ship & Quality
 
@@ -82,7 +91,7 @@ Todos incluyen `template.html` embebido para regeneración rápida.
 | `add-payments` | Stripe o Polar.sh |
 | `add-emails` | Resend + React Email |
 | `add-insforge` | Backend agents-first (con caveat CURATOR) |
-| `landing` | Landing page alta conversión (7 secciones) |
+| `landing` | Vocabulario de secciones que consume la fase F de `frame` |
 
 ### 🎓 Lifecycle
 
@@ -123,5 +132,6 @@ MIT · usa, adapta, comparte. Feedback bienvenido.
 
 ## Changelog
 
+- **2026-07-28** · v1.2.0 · Design suite completa · `+brand-extract` `+toolbox` `+davinci` · dashboards con brand kit
 - **2026-07-28** · v1.1.0 · Design suite Fase 0 · `brand-kit` + `frame`
 - **2026-07-13** · Release v1.0 · 36 skills iniciales

@@ -1,0 +1,100 @@
+{
+  "$schema": "../schema.json",
+
+  "meta": {
+    "name": "Vektrun Suite",
+    "slug": "vektrun-suite",
+    "version": "1.0.0",
+    "owner": "MSN",
+    "derived_from": "cortex-books/web/src/app.css (2026-07-28)",
+    "notes": [
+      "Extraído del sistema real más maduro de la suite, no diseñado de cero.",
+      "cortex-bridge y cortex-projects usan HOY otra paleta (cortex.* dark-only,",
+      "bg #0b0f14 / accent #38bdf8). Adoptar este kit en esos módulos CAMBIA su",
+      "aspecto: pasan de consola oscura cian a claro/oscuro azul marino.",
+      "Esa convergencia es decisión del SAdmin — este fichero no la aplica."
+    ]
+  },
+
+  "voice": {
+    "dominio": "financiero-legal · sobrio y confiable",
+    "tono": "directo, sin adornos. El usuario está trabajando con dinero y plazos.",
+    "evitar": [
+      "estética AI genérica: Inter+Roboto por defecto, gradientes morados, layouts predecibles",
+      "color decorativo — en esta suite el color casi siempre significa algo",
+      "microcopy entusiasta ('¡Genial!', '¡Ups!') en flujos contables"
+    ]
+  },
+
+  "tailwind_v4": true,
+  "tailwind_namespace": "cortex",
+
+  "typography": {
+    "sans": "'Inter', system-ui, sans-serif",
+    "mono": "'IBM Plex Mono', ui-monospace, 'SF Mono', monospace"
+  },
+
+  "radius": {
+    "sm": "4px",
+    "md": "8px",
+    "lg": "12px"
+  },
+
+  "focus": {
+    "width": "2px",
+    "offset": "2px",
+    "color": "primary"
+  },
+
+  "color": {
+    "light": {
+      "primary": "#1e3a5f",
+      "primary-hover": "#16304f",
+      "secondary": "#4a6fa5",
+      "accent": "#2b7a78",
+      "bg": "#f7f8fa",
+      "surface": "#ffffff",
+      "surface-alt": "#eef1f5",
+      "fg": "#14181f",
+      "fg-muted": "#5b6472",
+      "border": "#d5dae1"
+    },
+    "dark": {
+      "primary": "#6e9bd1",
+      "primary-hover": "#8bb0dc",
+      "secondary": "#4a6fa5",
+      "accent": "#3fa9a6",
+      "bg": "#0e1319",
+      "surface": "#171d26",
+      "surface-alt": "#1f2732",
+      "fg": "#e8ecf1",
+      "fg-muted": "#9aa4b2",
+      "border": "#2c3541"
+    }
+  },
+
+  "semantic": {
+    "light": {
+      "success": { "fg": "#1e7d45", "bg": "#e4f3ea" },
+      "warning": { "fg": "#b26a00", "bg": "#fbf0dc" },
+      "error":   { "fg": "#c02434", "bg": "#fbe6e8" },
+      "info":    { "fg": "#2b6cb0", "bg": "#e5eef7" },
+      "neutral": { "fg": "#5b6472", "bg": "#ecedf1" }
+    },
+    "dark": {
+      "success": { "fg": "#46b877", "bg": "#12301f" },
+      "warning": { "fg": "#e0a250", "bg": "#3a2a10" },
+      "error":   { "fg": "#f0707e", "bg": "#3a1418" },
+      "info":    { "fg": "#6ba5de", "bg": "#12233a" },
+      "neutral": { "fg": "#9aa4b2", "bg": "#232b36" }
+    }
+  },
+
+  "rules": {
+    "notes": [
+      "Verde / ámbar / rojo están RESERVADOS a semántica de estado contable.",
+      "Nunca decorativos: si algo es verde, es que está conciliado."
+    ],
+    "semantic_reserved": true
+  }
+}

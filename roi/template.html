@@ -4,9 +4,16 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{PRODUCTO}} · ROI Dashboard</title>
+  <!-- Chart.js con Subresource Integrity.
+       Si el hash no cuadra el navegador BLOQUEA el script y `Chart` no existe. Las
+       tarjetas KPI se pintan igual, así que el dashboard parece correcto y solo los
+       cuatro <canvas> salen en blanco: por eso el onerror, para que el fallo se vea.
+       Regenerar el hash tras subir de versión:
+         curl -sS <url> | openssl dgst -sha384 -binary | base64 -w0 -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"
-          integrity="sha384-XcyEr1JGjKxLR3zoWc1PbFXgw3qN7vgVCMJVjaKS1KYNTvUiEZjfvXjqLYzKjKcW"
-          crossorigin="anonymous"></script>
+          integrity="sha384-e6nUZLBkQ86NJ6TVVKAeSaK8jWa3NhkYWZFomE39AvDbQWeie9PlQqM3pmYW5d1g"
+          crossorigin="anonymous"
+          onerror="window.__chartjsBlocked = true"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body { font: 14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; background: #0f172a; color: #e2e8f0; padding: 24px; }
@@ -119,6 +126,18 @@
   <script>
     const d = JSON.parse(document.getElementById('dashboard-data').textContent);
 
+    // Chart.js bloqueado (SRI, red caída, CDN inaccesible) → decirlo en pantalla.
+    // Sin esto el dashboard se entrega con los gráficos en blanco y nadie se entera.
+    if (typeof Chart === 'undefined' || window.__chartjsBlocked) {
+      document.querySelectorAll('canvas').forEach(c => {
+        const aviso = document.createElement('p');
+        aviso.textContent = 'No se pudo cargar Chart.js: este gráfico no se ha dibujado. '
+          + 'Revisa el atributo integrity o la conexión.';
+        aviso.style.cssText = 'padding:16px;border:1px dashed currentColor;border-radius:8px;font-size:13px';
+        c.replaceWith(aviso);
+      });
+    } else {
+
     new Chart(document.getElementById('mrrChart'), {
       type: 'line',
       data: {
@@ -145,6 +164,8 @@
       },
       options: { plugins: { legend: { labels: { color: '#e2e8f0' } } }, scales: { x: { ticks: { color: '#94a3b8' } }, y: { ticks: { color: '#94a3b8' }, min: 0, max: 100 } } }
     });
+
+    }
 
     const tbody = document.getElementById('tableBody');
     d.detalleMensual.forEach(r => {

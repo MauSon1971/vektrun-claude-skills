@@ -1,6 +1,6 @@
 # Vektrun Claude Skills
 
-36 skills para Claude Code (compatible con Codex/Cursor via AGENTS.md) que integran la metodología **THE FORGE** de Benjamin Cordero + adaptaciones Vektrun (no-vendor-lockin, multi-agente, Bridge).
+39 skills para Claude Code (compatible con Codex/Cursor via AGENTS.md) que integran la metodología **THE FORGE** de Benjamin Cordero + adaptaciones Vektrun (no-vendor-lockin, multi-agente, Bridge).
 
 ## Instalación
 
@@ -15,7 +15,7 @@ O selectivo:
 cp -r ~/vektrun-claude-skills/{crisol,plan,despachar} ~/.claude/skills/
 ```
 
-## Skills incluidos (36)
+## Skills incluidos (39)
 
 ### 🎯 Core methodology
 
@@ -47,6 +47,13 @@ cp -r ~/vektrun-claude-skills/{crisol,plan,despachar} ~/.claude/skills/
 |---|---|
 | `build-yunque` | Manual fase-a-fase con checkpoint humano |
 | `build-forja` | Paralelo · N Agent tool calls · cherry-pick |
+
+### 🎨 Design suite
+
+| Skill | Función |
+|---|---|
+| `brand-kit` | Diseño como dato versionado · `brand-kit.json` → tokens CSS / tailwind.config.js · check de colores fuera de paleta |
+| `frame` | Método F.R.A.M.E · planificar barato → assets → un solo one-shot → puertas de calidad |
 
 ### 🚢 Ship & Quality
 
@@ -116,4 +123,5 @@ MIT · usa, adapta, comparte. Feedback bienvenido.
 
 ## Changelog
 
+- **2026-07-28** · v1.1.0 · Design suite Fase 0 · `brand-kit` + `frame`
 - **2026-07-13** · Release v1.0 · 36 skills iniciales

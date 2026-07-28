@@ -43,9 +43,27 @@ Generar dashboard HTML standalone (single-file) con métricas financieras de un 
 
 Estructura single-file:
 - CSS inline (Tailwind-like utility classes básicas)
-- Chart.js desde CDN (verificar SRI hash)
+- Chart.js desde CDN con SRI (ver abajo)
 - Data como `<script>` embed JSON
 - Sin backend calls (todo estático)
+
+### Chart.js: el hash y su modo de fallo
+
+Un `integrity` que no cuadra hace que el navegador **bloquee** el script: `Chart` no
+existe, los cuatro `<canvas>` salen en blanco — y las tarjetas KPI se pintan igual, así
+que el dashboard parece correcto. **Este fallo ya ocurrió** (hash incorrecto en el
+template hasta 2026-07-28); por eso hay un `onerror` que lo escribe en pantalla.
+
+Al subir de versión de Chart.js hay que regenerar el hash:
+
+```bash
+curl -sS https://cdn.jsdelivr.net/npm/chart.js@<ver>/dist/chart.umd.min.js \
+  | openssl dgst -sha384 -binary | base64 -w0
+```
+
+**Entregables de cliente: inlinar la librería** (`--vendor-chartjs`) en vez de servirla
+del CDN. Son ~205 KB dentro del HTML, y a cambio el fichero funciona sin red, sobrevive
+a que jsdelivr cambie el artefacto, y elimina la clase de fallo entera.
 
 Layout:
 ```

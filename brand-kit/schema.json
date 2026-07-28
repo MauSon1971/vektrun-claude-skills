@@ -1,0 +1,145 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Vektrun brand-kit",
+  "description": "Fuente de verdad del diseño de un proyecto o de la suite. Se versiona en el repo y se compila a tokens con build_tokens.py. Nunca se edita el CSS generado.",
+  "type": "object",
+  "required": ["meta", "color"],
+  "additionalProperties": false,
+
+  "properties": {
+    "$schema": { "type": "string" },
+
+    "meta": {
+      "type": "object",
+      "required": ["name", "slug", "version"],
+      "properties": {
+        "name": { "type": "string" },
+        "slug": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+        "version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+        "owner": { "type": "string" },
+        "derived_from": { "type": "string", "description": "De dónde salieron estos valores. Si es de un fichero real, dilo — importa saber si es observado o inventado." },
+        "notes": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+
+    "voice": {
+      "type": "object",
+      "description": "Contexto de marca que se inyecta en la fase F de /frame. No genera CSS.",
+      "properties": {
+        "dominio": { "type": "string" },
+        "tono": { "type": "string" },
+        "evitar": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+
+    "tailwind_v4": {
+      "type": "boolean",
+      "default": true,
+      "description": "true → emite `@import 'tailwindcss'`. false → las tres directivas @tailwind de v3."
+    },
+    "tailwind_namespace": {
+      "type": "string",
+      "default": "cortex",
+      "description": "Prefijo de la paleta en tailwind.config.js (--format tailwind)."
+    },
+
+    "typography": {
+      "type": "object",
+      "description": "Clave → stack CSS. Emite --font-<clave>.",
+      "additionalProperties": { "type": "string" }
+    },
+
+    "radius": {
+      "type": "object",
+      "description": "Clave → valor. Emite --radius-<clave>.",
+      "additionalProperties": { "type": "string" }
+    },
+
+    "spacing": {
+      "type": "object",
+      "description": "Escala en múltiplos de `base`. Emite --space-N.",
+      "properties": {
+        "base": { "type": "integer", "default": 4 },
+        "scale": { "type": "array", "items": { "type": "integer" } }
+      }
+    },
+
+    "focus": {
+      "type": "object",
+      "description": "Anillo de foco. Obligatorio para a11y — si falta, no se emite :focus-visible y critique lo marcará HIGH.",
+      "properties": {
+        "width": { "type": "string", "default": "2px" },
+        "offset": { "type": "string", "default": "2px" },
+        "color": { "type": "string", "default": "primary" }
+      }
+    },
+
+    "color": {
+      "type": "object",
+      "required": ["light"],
+      "description": "Roles por tema. `dark` debe cubrir EXACTAMENTE los mismos roles que `light` — un rol que falte en dark hereda el claro por accidente, que es un bug silencioso.",
+      "properties": {
+        "light": { "$ref": "#/$defs/palette" },
+        "dark": { "$ref": "#/$defs/palette" }
+      },
+      "additionalProperties": false
+    },
+
+    "semantic": {
+      "type": "object",
+      "description": "Colores de estado, por tema. Cada rol necesita `fg` y `bg`.",
+      "properties": {
+        "light": { "$ref": "#/$defs/semanticSet" },
+        "dark": { "$ref": "#/$defs/semanticSet" }
+      },
+      "additionalProperties": false
+    },
+
+    "rules": {
+      "type": "object",
+      "properties": {
+        "notes": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Se copian como comentario a la cabecera del CSS generado y se inyectan en /frame."
+        },
+        "semantic_reserved": {
+          "type": "boolean",
+          "description": "true = los colores semánticos NO pueden usarse decorativamente."
+        }
+      }
+    }
+  },
+
+  "$defs": {
+    "hex": { "type": "string", "pattern": "^#[0-9a-fA-F]{3,8}$" },
+
+    "palette": {
+      "type": "object",
+      "required": ["primary", "bg", "surface", "fg", "fg-muted", "border"],
+      "additionalProperties": { "$ref": "#/$defs/hex" }
+    },
+
+    "semanticSet": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "success": { "$ref": "#/$defs/semanticPair" },
+        "warning": { "$ref": "#/$defs/semanticPair" },
+        "error":   { "$ref": "#/$defs/semanticPair" },
+        "info":    { "$ref": "#/$defs/semanticPair" },
+        "neutral": { "$ref": "#/$defs/semanticPair" }
+      }
+    },
+
+    "semanticPair": {
+      "type": "object",
+      "required": ["fg", "bg"],
+      "additionalProperties": false,
+      "properties": {
+        "fg": { "$ref": "#/$defs/hex" },
+        "bg": { "$ref": "#/$defs/hex" }
+      }
+    }
+  }
+}

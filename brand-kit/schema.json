@@ -17,8 +17,31 @@
         "slug": { "type": "string", "pattern": "^[a-z0-9-]+$" },
         "version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
         "owner": { "type": "string" },
+        "entity": { "type": "string", "description": "Código de entidad del grupo (MSN, MAN, PWF, TPL, KUG, TSC) o slug del cliente externo." },
+        "visibility": {
+          "enum": ["public", "private"],
+          "default": "private",
+          "description": "`private` NO puede vivir en este repo: es MIT y público, así que commitear el kit de un cliente publica su paleta y además señala la relación comercial. Los privados van a DRV/CORP/<ENTIDAD>/_MEDIA/. El CI falla si aparece uno aquí."
+        },
         "derived_from": { "type": "string", "description": "De dónde salieron estos valores. Si es de un fichero real, dilo — importa saber si es observado o inventado." },
         "notes": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+
+    "extraction": {
+      "type": "object",
+      "description": "Presente solo en kits sacados de una web. Es la hoja de trazabilidad: dice de dónde salió cada cosa y qué sigue sin resolver.",
+      "required": ["source_url", "extracted_on", "method", "confidence"],
+      "properties": {
+        "source_url": { "type": "string" },
+        "extracted_on": { "type": "string", "format": "date" },
+        "method": { "enum": ["static-css", "playwright-computed-styles", "entrevista"] },
+        "confidence": {
+          "type": "object",
+          "description": "Nivel por campo. `high` = leído. `medium` = inferido. `none` = NO se sabe, y build_tokens.py se niega a compilar si es un rol obligatorio. `human` = lo dijo una persona.",
+          "additionalProperties": { "enum": ["high", "medium", "none", "human"] }
+        },
+        "unresolved": { "type": "array", "items": { "type": "string" } }
       }
     },
 

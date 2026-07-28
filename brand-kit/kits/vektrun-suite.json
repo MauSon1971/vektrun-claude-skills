@@ -1,6 +1,5 @@
 {
   "$schema": "../schema.json",
-
   "meta": {
     "name": "Vektrun Suite",
     "slug": "vektrun-suite",
@@ -21,9 +20,10 @@
       "bg #0b0f14 / accent #38bdf8). Adoptar este kit en esos módulos CAMBIA su",
       "aspecto: pasan de consola oscura cian a claro/oscuro azul marino.",
       "Esa convergencia es decisión del SAdmin — este fichero no la aplica."
-    ]
+    ],
+    "visibility": "public",
+    "entity": "MSN"
   },
-
   "voice": {
     "dominio": "financiero-legal · sobrio y confiable",
     "tono": "directo, sin adornos. El usuario está trabajando con dinero y plazos.",
@@ -33,27 +33,22 @@
       "microcopy entusiasta ('¡Genial!', '¡Ups!') en flujos contables"
     ]
   },
-
   "tailwind_v4": true,
   "tailwind_namespace": "cortex",
-
   "typography": {
     "sans": "'Inter', system-ui, sans-serif",
     "mono": "'IBM Plex Mono', ui-monospace, 'SF Mono', monospace"
   },
-
   "radius": {
     "sm": "4px",
     "md": "8px",
     "lg": "12px"
   },
-
   "focus": {
     "width": "2px",
     "offset": "2px",
     "color": "primary"
   },
-
   "color": {
     "light": {
       "primary": "#1e3a5f",
@@ -80,39 +75,90 @@
       "border": "#2c3541"
     }
   },
-
   "semantic": {
     "light": {
-      "success": { "fg": "#1d7a43", "bg": "#e4f3ea" },
-      "warning": { "fg": "#9c5d00", "bg": "#fbf0dc" },
-      "error":   { "fg": "#c02434", "bg": "#fbe6e8" },
-      "info":    { "fg": "#2b6cb0", "bg": "#e5eef7" },
-      "neutral": { "fg": "#5b6472", "bg": "#ecedf1" }
+      "success": {
+        "fg": "#1d7a43",
+        "bg": "#e4f3ea"
+      },
+      "warning": {
+        "fg": "#9c5d00",
+        "bg": "#fbf0dc"
+      },
+      "error": {
+        "fg": "#c02434",
+        "bg": "#fbe6e8"
+      },
+      "info": {
+        "fg": "#2b6cb0",
+        "bg": "#e5eef7"
+      },
+      "neutral": {
+        "fg": "#5b6472",
+        "bg": "#ecedf1"
+      }
     },
     "dark": {
-      "success": { "fg": "#46b877", "bg": "#12301f" },
-      "warning": { "fg": "#e0a250", "bg": "#3a2a10" },
-      "error":   { "fg": "#f0707e", "bg": "#3a1418" },
-      "info":    { "fg": "#6ba5de", "bg": "#12233a" },
-      "neutral": { "fg": "#9aa4b2", "bg": "#232b36" }
+      "success": {
+        "fg": "#46b877",
+        "bg": "#12301f"
+      },
+      "warning": {
+        "fg": "#e0a250",
+        "bg": "#3a2a10"
+      },
+      "error": {
+        "fg": "#f0707e",
+        "bg": "#3a1418"
+      },
+      "info": {
+        "fg": "#6ba5de",
+        "bg": "#12233a"
+      },
+      "neutral": {
+        "fg": "#9aa4b2",
+        "bg": "#232b36"
+      }
     }
   },
-
   "chart": {
     "light": {
-      "categorical": ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#4a3aa7"],
-      "sequential": ["#86b6ef", "#5598e7", "#256abf", "#104281"],
+      "categorical": [
+        "#2a78d6",
+        "#eb6834",
+        "#1baf7a",
+        "#eda100",
+        "#e87ba4",
+        "#4a3aa7"
+      ],
+      "sequential": [
+        "#86b6ef",
+        "#5598e7",
+        "#256abf",
+        "#104281"
+      ],
       "grid": "#d5dae1",
       "axis": "#5b6472"
     },
     "dark": {
-      "categorical": ["#3987e5", "#d95926", "#199e70", "#c98500", "#d55181", "#9085e9"],
-      "sequential": ["#356ba6", "#4d8bcc", "#6ba9e6", "#a3caf4"],
+      "categorical": [
+        "#3987e5",
+        "#d95926",
+        "#199e70",
+        "#c98500",
+        "#d55181",
+        "#9085e9"
+      ],
+      "sequential": [
+        "#356ba6",
+        "#4d8bcc",
+        "#6ba9e6",
+        "#a3caf4"
+      ],
       "grid": "#2c3541",
       "axis": "#9aa4b2"
     }
   },
-
   "rules": {
     "notes": [
       "Verde / ámbar / rojo están RESERVADOS a semántica de estado contable.",

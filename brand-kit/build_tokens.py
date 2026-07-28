@@ -92,9 +92,25 @@ def load(path: Path) -> dict:
                         "— al cambiar de tema una serie se quedaría sin color"
                     )
 
+    # Un kit extraído de una web trae huecos declarados. Compilarlo igualmente
+    # produciría tokens con valores inventados y nadie sabría cuáles. Mejor
+    # negarse y obligar a que la entrevista los cierre.
+    conf = kit.get("extraction", {}).get("confidence", {})
+    sin_confianza = [c for c, nivel in conf.items()
+                     if nivel == "none" and c.startswith("color.light.")]
+    if sin_confianza:
+        for c in sin_confianza:
+            errors.append(f"{c}: confianza 'none' — el kit está incompleto")
+
     if errors:
         for e in errors:
             print(f"[brand-kit] ❌ {e}", file=sys.stderr)
+        if sin_confianza:
+            print("[brand-kit] Este kit viene de una extracción y le faltan roles.",
+                  file=sys.stderr)
+            print("            Ciérralos con la entrevista guiada (skill brand-extract)",
+                  file=sys.stderr)
+            print("            antes de generar nada con él.", file=sys.stderr)
         sys.exit(f"[brand-kit] {len(errors)} error(es) en {path}")
 
     return kit

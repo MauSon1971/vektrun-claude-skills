@@ -130,10 +130,28 @@ def buscar(cat: dict, need: str | None, categoria: str | None,
                 continue
         out.append(t)
 
-    out.sort(key=lambda t: (not t["free"]["available"],
-                            ORDEN_CALIDAD.get(t.get("quality", {}).get("tier", "acceptable"), 9),
-                            t["paid"].get("cost_per_unit_usd") or 0))
+    out.sort(key=_clave_orden)
     return out
+
+
+def _clave_orden(t: dict) -> tuple:
+    """Gratis primero. Dentro de lo de pago: la mejor y más económica.
+
+    Ojo al matiz: entre las de pago manda el COSTE, no el prestigio. Ordenar por
+    calidad ponía delante opciones de referencia más caras y dejaba atrás la que
+    hacía el mismo trabajo por una fracción. Lo único que aparta el coste bajo es
+    que la herramienta sea floja: `acceptable` y `weak` van al final aunque salgan
+    baratas, porque barato y que no sirva no es un ahorro.
+    """
+    tier = ORDEN_CALIDAD.get(t.get("quality", {}).get("tier", "acceptable"), 9)
+    if t["free"]["available"]:
+        return (0, 0, tier, 0.0)
+
+    coste = t["paid"].get("cost_per_unit_usd")
+    if coste is None:
+        coste = t["paid"].get("entry_price") or 0
+    floja = 1 if tier >= 2 else 0
+    return (1, floja, coste, tier)
 
 
 def linea(t: dict) -> str:
@@ -211,8 +229,13 @@ def main() -> int:
             # Puede que exista de pago. Decirlo, con el importe, y PARAR.
             de_pago = buscar(cat, args.need, args.category, True, args.commercial)
             if de_pago:
+                mejor = de_pago[0]
+                coste = (mejor["paid"].get("cost_per_unit_usd")
+                         or mejor["paid"].get("entry_price") or 0)
                 print(f"[toolbox] ⛔ nada GRATUITO para «{args.need or args.category}».", file=sys.stderr)
-                print("           De pago sí hay. Esto requiere autorización explícita:", file=sys.stderr)
+                print(f"           La más económica que sirve: {mejor['name']} · ${coste}"
+                      + (f" · {mejor['site']}" if mejor.get("site") else ""), file=sys.stderr)
+                print("           Requiere autorización explícita. Alternativas por coste:", file=sys.stderr)
                 for t in de_pago[:5]:
                     print(f"             {linea(t)}", file=sys.stderr)
                 print("           Repite con --include-paid solo si el humano ha dicho que sí.", file=sys.stderr)

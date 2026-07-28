@@ -23,6 +23,16 @@ No está solo escrita aquí — está mecanizada en tres capas, y las tres hacen
 Cuando lo gratuito no dé la talla: **decir cuánto costaría la de pago y qué mejoraría**, y
 esperar. No decidir por el SAdmin.
 
+### Y dentro de lo de pago: la mejor y más económica primero
+
+El orden **no** es por prestigio. Entre las de pago manda el **coste por unidad**, porque
+ordenar por calidad ponía delante opciones de referencia caras y dejaba atrás la que hace
+el mismo trabajo por una fracción — Higgsfield a $0,025 la imagen salía por detrás de
+alternativas que cobran mucho más.
+
+Lo único que aparta a una opción barata es que sea **floja**: `acceptable` y `weak` van al
+final aunque salgan a céntimos, porque barato y que no sirva no es un ahorro.
+
 ## Uso
 
 ```bash

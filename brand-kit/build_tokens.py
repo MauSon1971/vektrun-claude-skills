@@ -118,12 +118,25 @@ def load(path: Path) -> dict:
 
 # ── generación CSS ───────────────────────────────────────────────────────────
 
+def _canales(hexval: str) -> str:
+    """#1e3a5f → '30 58 95'.
+
+    Tailwind necesita los canales sueltos para poder calcular `bg-x/10`: con un
+    `var()` que contiene un hex no sabe dónde meter el alfa y la clase simplemente
+    no existe. Por eso cada color se emite dos veces.
+    """
+    h = hexval.lstrip("#")
+    if len(h) == 3:
+        h = "".join(c * 2 for c in h)
+    return " ".join(str(int(h[i:i + 2], 16)) for i in (0, 2, 4))
+
 def _vars(kit: dict, theme: str, indent: str) -> list[str]:
     """Bloque de variables para un tema. Sin selector — el llamante lo envuelve."""
     out: list[str] = []
     colors = kit["color"].get(theme, {})
     for role, value in colors.items():
         out.append(f"{indent}--color-{role}: {value};")
+        out.append(f"{indent}--color-{role}-rgb: {_canales(value)};")
 
     sem = kit.get("semantic", {}).get(theme, {})
     if sem:
@@ -131,6 +144,7 @@ def _vars(kit: dict, theme: str, indent: str) -> list[str]:
         for role in SEMANTIC_ROLES:
             if role in sem:
                 out.append(f"{indent}--color-{role}: {sem[role]['fg']};")
+                out.append(f"{indent}--color-{role}-rgb: {_canales(sem[role]['fg'])};")
                 out.append(f"{indent}--color-{role}-bg: {sem[role]['bg']};")
 
     chart = kit.get("chart", {}).get(theme, {})
@@ -174,17 +188,24 @@ def _static_vars(kit: dict, indent: str) -> list[str]:
     return out
 
 
-def to_css(kit: dict, inline: bool = False) -> str:
+def to_css(kit: dict, inline: bool = False, tailwind_v4: bool | None = None) -> str:
     """`inline=True` omite las directivas de Tailwind.
 
     Un HTML de un solo fichero (los dashboards) mete esto dentro de un <style>,
     donde `@import 'tailwindcss'` no significa nada y además rompe la hoja.
+
+    `tailwind_v4` fuerza la sintaxis. La versión de Tailwind es propiedad del
+    MÓDULO, no del kit: un mismo kit sirve a cortex-books (v4) y a cortex-bridge
+    (v3). El campo del kit queda solo como valor por defecto.
     """
     meta = kit.get("meta", {})
     lines: list[str] = []
 
+    if tailwind_v4 is None:
+        tailwind_v4 = kit.get("tailwind_v4", True)
+
     if not inline:
-        if kit.get("tailwind_v4", True):
+        if tailwind_v4:
             lines.append("@import 'tailwindcss';")
         else:
             lines += ["@tailwind base;", "@tailwind components;", "@tailwind utilities;"]
@@ -262,9 +283,33 @@ def to_tailwind(kit: dict) -> str:
     ns = kit.get("tailwind_namespace", "cortex")
     colors = kit["color"]["light"]
 
-    entries = ",\n".join(
-        f"          '{role}': 'var(--color-{role})'" for role in colors
-    )
+    # Cada par (clave, rol). Los alias de migración van detrás, marcados: el módulo
+    # sigue escribiendo `bg-cortex-panel` mientras el valor ya sale del kit. Sin
+    # ellos, adoptar el kit rompería cada componente con vocabulario viejo — cientos.
+    pares: list[tuple[str, str]] = [(r, r) for r in colors]
+    alias = kit.get("tailwind_aliases", {})
+    for viejo, nuevo in alias.items():
+        if nuevo not in colors:
+            sys.exit(f"[brand-kit] ERROR: el alias '{viejo}' apunta a '{nuevo}', "
+                     f"que no es un rol del kit")
+        if viejo in colors:
+            # Emitiría la clave dos veces en el objeto JS y ganaría la última, sin
+            # avisar. Si un nombre significa dos cosas distintas, el arreglo es
+            # renombrarlo en los componentes, no taparlo con un alias.
+            sys.exit(f"[brand-kit] ERROR: el alias '{viejo}' pisa un rol real del kit. "
+                     f"Renómbralo en los componentes en vez de aliasarlo.")
+        pares.append((viejo, nuevo))
+
+    filas = []
+    for i, (clave, rol) in enumerate(pares):
+        coma = "," if i < len(pares) - 1 else ""
+        marca = f"   // ⚠️ obsoleto → {rol}" if clave != rol else ""
+        filas.append(
+            f"          '{clave}': 'rgb(var(--color-{rol}-rgb) / <alpha-value>)'{coma}{marca}")
+    if alias:
+        filas.insert(len(colors), "          // Alias del vocabulario anterior. Renombrar en los")
+        filas.insert(len(colors) + 1, "          // componentes y borrar `tailwind_aliases` del kit.")
+    entries = "\n".join(filas)
     radii = ",\n".join(
         f"        '{k}': 'var(--radius-{k})'" for k in kit.get("radius", {})
     )
@@ -344,6 +389,9 @@ def main() -> int:
     ap = argparse.ArgumentParser(description="brand-kit.json → tokens")
     ap.add_argument("kit", type=Path, help="ruta al brand-kit.json")
     ap.add_argument("-o", "--output", type=Path, help="fichero destino (por defecto stdout)")
+    ap.add_argument("--tailwind", choices=["3", "4"], default=None,
+                    help="fuerza la sintaxis de Tailwind. Es propiedad del módulo, "
+                         "no del kit: el mismo kit sirve a books (v4) y a bridge (v3)")
     ap.add_argument("--format", choices=["css", "inline", "tailwind"], default="css",
                     help="css: hoja completa · inline: sin directivas Tailwind, "
                          "para pegar dentro de un <style> · tailwind: tailwind.config.js")
@@ -364,7 +412,8 @@ def main() -> int:
     if args.format == "tailwind":
         out = to_tailwind(kit)
     else:
-        out = to_css(kit, inline=(args.format == "inline"))
+        v4 = None if args.tailwind is None else (args.tailwind == "4")
+        out = to_css(kit, inline=(args.format == "inline"), tailwind_v4=v4)
 
     if args.output:
         args.output.parent.mkdir(parents=True, exist_ok=True)

@@ -219,6 +219,9 @@
       });
     };
     pintar();
+    // Un <canvas> no reacciona a que cambie una variable CSS: Chart.js leyó el
+    // token al construirse. El panel de tweaks necesita poder pedir el repintado.
+    window.__vktRepaint = pintar;
 
     }
 

@@ -19,7 +19,8 @@
       "cortex-bridge y cortex-projects usan HOY otra paleta (cortex.* dark-only,",
       "bg #0b0f14 / accent #38bdf8). Adoptar este kit en esos módulos CAMBIA su",
       "aspecto: pasan de consola oscura cian a claro/oscuro azul marino.",
-      "Esa convergencia es decisión del SAdmin — este fichero no la aplica."
+      "Esa convergencia es decisión del SAdmin — este fichero no la aplica.",
+      "tailwind_aliases es AYUDA DE MIGRACIÓN para cortex-bridge y cortex-projects, que usan panel/text/muted en ~570 sitios. Renombrar poco a poco y borrar el bloque."
     ],
     "visibility": "public",
     "entity": "MSN"
@@ -179,5 +180,10 @@
       "En claro, aqua/amarillo/magenta quedan por debajo de 3:1 sobre blanco: exigen",
       "etiqueta directa visible o vista de tabla. Los tres dashboards ya la traen."
     ]
+  },
+  "tailwind_aliases": {
+    "panel": "surface",
+    "text": "fg",
+    "muted": "fg-muted"
   }
 }

@@ -1,6 +1,6 @@
 # Vektrun Claude Skills
 
-42 skills para Claude Code (compatible con Codex/Cursor via AGENTS.md) que integran la metodología **THE FORGE** de Benjamin Cordero + adaptaciones Vektrun (no-vendor-lockin, multi-agente, Bridge).
+43 skills para Claude Code (compatible con Codex/Cursor via AGENTS.md) que integran la metodología **THE FORGE** de Benjamin Cordero + adaptaciones Vektrun (no-vendor-lockin, multi-agente, Bridge).
 
 ## Instalación
 
@@ -15,7 +15,7 @@ O selectivo:
 cp -r ~/vektrun-claude-skills/{crisol,plan,despachar} ~/.claude/skills/
 ```
 
-## Skills incluidos (42)
+## Skills incluidos (43)
 
 ### 🎯 Core methodology
 
@@ -60,6 +60,7 @@ reportes y dashboards. `frame` es la fachada; las demás son capacidades con dat
 | `brand-extract` | Kit del cliente desde su web viva o por entrevista · confianza por campo · privacidad de kits |
 | `toolbox` | 54 herramientas con coste por unidad y licencia del output · **gratis por defecto** |
 | `davinci` | Assets de imagen · sin `--budget` no gasta un céntimo |
+| `tweaks` | Panel de controles sobre las variables del kit · iterar el color **sin coste** |
 
 Los dashboards `roi`, `kanban` y `metas` consumen el brand kit: el mismo dashboard sale
 con la identidad del cliente que lo recibe.
@@ -132,6 +133,7 @@ MIT · usa, adapta, comparte. Feedback bienvenido.
 
 ## Changelog
 
+- **2026-07-29** · v1.3.0 · `+tweaks` · convergencia visual de `cortex-bridge` y `cortex-projects` al kit
 - **2026-07-28** · v1.2.0 · Design suite completa · `+brand-extract` `+toolbox` `+davinci` · dashboards con brand kit
 - **2026-07-28** · v1.1.0 · Design suite Fase 0 · `brand-kit` + `frame`
 - **2026-07-13** · Release v1.0 · 36 skills iniciales

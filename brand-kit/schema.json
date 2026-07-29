@@ -66,6 +66,12 @@
       "description": "Prefijo de la paleta en tailwind.config.js (--format tailwind)."
     },
 
+    "tailwind_aliases": {
+      "type": "object",
+      "description": "AYUDA DE MIGRACIÓN, no vocabulario permanente. Mapea el nombre viejo que ya usan los componentes al rol del kit (p.ej. `panel` → `surface`), para que adoptar el kit sea un fichero por módulo en vez de cientos de ediciones. Los alias se emiten con comentario de obsoletos: la intención es renombrar poco a poco y borrar este bloque.",
+      "additionalProperties": { "type": "string" }
+    },
+
     "typography": {
       "type": "object",
       "description": "Clave → stack CSS. Emite --font-<clave>.",

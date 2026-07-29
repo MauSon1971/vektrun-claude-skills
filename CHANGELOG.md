@@ -2,6 +2,56 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) · Semver.
 
+## [1.3.0] · 2026-07-29
+
+### Added
+
+- **`tweaks`** — panel de controles sobre las variables del brand kit, inyectado en una
+  página ya generada. Mover un control repinta al instante, **sin llamar al LLM**.
+  Ataca el gasto más caro del método: veinte mensajes de "el azul un poco más oscuro"
+  costaban veinte regeneraciones de la página entera; ahora cuestan cero. «Copiar JSON»
+  lleva al portapapeles **solo lo cambiado**, para pegarlo en el kit — que sigue siendo
+  la única fuente de verdad.
+- **`--tailwind 3|4`** en `build_tokens.py`. La versión de Tailwind es propiedad del
+  MÓDULO, no del kit: el mismo kit sirve a `cortex-books` (v4) y a `cortex-bridge` (v3).
+- **`tailwind_aliases`** en el kit — ayuda de migración, no vocabulario permanente.
+- **Canales RGB** (`--color-x-rgb`) junto a cada color.
+
+### Changed
+
+- **`cortex-bridge` y `cortex-projects` adoptan el brand kit** (rama
+  `feat/brand-kit-convergencia` en cada repo). Tenían su propia paleta escrita a mano y
+  no coincidía en un solo valor con la de `cortex-books`. **Cambia su aspecto**, y es
+  intencional: decisión del SAdmin.
+  - `cortex-accent` → `cortex-primary` **renombrado en el código** (14 + 7 ficheros). No
+    es un alias: en esos módulos `accent` era el color interactivo, que en el kit se
+    llama `primary`, y el kit tiene además su propio `accent` con otro significado.
+    Aliasarlo habría dejado dos nombres para un color y uno mintiendo.
+  - `panel`, `text` y `muted` sí quedan como alias marcados obsoletos: son renombrados
+    puros y están en ~570 sitios.
+- `roi/template.html` expone `window.__vktRepaint`.
+
+### Fixed
+
+- **Tailwind 3 no sabe aplicar `/10` a un `var()` con un hex dentro**: la clase
+  `bg-cortex-primary/10` simplemente no existe y el build se cae. Descubierto compilando
+  `cortex-projects`, no razonando. El generador emite ahora los canales sueltos y el
+  config usa `rgb(var(--color-x-rgb) / <alpha-value>)`.
+- **Un `<canvas>` no reacciona a que cambie una variable CSS.** Chart.js lee el token al
+  construirse. Se vio moviendo `--chart-1` y comprobando que la línea seguía azul. Los
+  dashboards exponen su repintado y el panel lo llama.
+- **Un alias que pisara un rol real** emitía la clave dos veces en el objeto JS y ganaba
+  la última, en silencio. Ahora es error.
+
+### Known / no resuelto
+
+- **`cortex-bridge` no se ha podido compilar**: su `web/` no tiene `node_modules`.
+  Verificado en su lugar que toda clase `cortex-*` usada existe en el config generado —
+  que es exactamente lo que rompió en `cortex-projects`. **Falta un build real.**
+- Los alias `panel`/`text`/`muted` siguen ahí; hay que renombrarlos y borrar el bloque.
+- Sin material de marca de ninguna entidad. **powerfans.es** será el primer kit real
+  cuando exista; MAN y TPL no tienen web y van por entrevista guiada.
+
 ## [1.2.0] · 2026-07-28
 
 Suite de diseño completa (`cortex-design`). Ampliación pedida por el SAdmin: no una

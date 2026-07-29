@@ -330,6 +330,10 @@ export default {{
 {entries}
         }}
       }},
+      // El reset de Tailwind pone su propio gris como color de borde por defecto.
+      // Sin esto, cualquier elemento con `border` y sin clase de color se sale del
+      // kit en silencio — justo la clase de fuga que el kit existe para evitar.
+      borderColor: {{ DEFAULT: 'var(--color-border)' }},
       borderRadius: {{
 {radii}
       }}
